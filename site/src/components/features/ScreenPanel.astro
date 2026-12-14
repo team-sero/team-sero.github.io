@@ -1,0 +1,65 @@
+---
+// 기능 페이지의 화면 하나: 왼쪽 장면 영상(없으면 캡처), 오른쪽 기능 목록과 '콘솔에서 해 보기'.
+import Video from "../Video.astro";
+import { u } from "../../lib/url";
+interface Props { group: { id: string; name: string }; screen: any; active: boolean }
+const { group, screen, active } = Astro.props;
+const KIND: Record<string, string> = { screen: "화면", api: "API 패널", off: "체험 밖" };
+const caps = screen.captures.filter((c: any) => c.file !== screen.scene.capture);
+---
+<div class="sp" id={`p-${group.id}-${screen.id}`} role="tabpanel" aria-labelledby={`t-${group.id}-${screen.id}`} data-key={`${group.id}/${screen.id}`} hidden={!active}>
+  <figure class="sp-scene">
+    <Video step={screen.scene.step} fallback={screen.scene.capture} />
+    <figcaption>{screen.scene.caption} · {screen.scene.step}</figcaption>
+  </figure>
+  <div class="sp-info">
+    <div class="sp-crumb">{group.name} › {screen.name}</div>
+    <h2>{screen.name}</h2>
+    <ul class="sp-feats">
+      {screen.features.map((f: any) => (
+        <li>
+          <div class="sp-f">
+            <span>{f.text}</span>
+            {f.step && <a href={u(`console/?step=${f.step}`)}>콘솔에서 해 보기 · {f.step} {f.stepTitle} →</a>}
+          </div>
+          <span class:list={["kind", f.kind]}>{KIND[f.kind]}</span>
+        </li>
+      ))}
+    </ul>
+    <a class="btn btn-primary sp-try" href={u(`console/?step=${screen.try.step}`)}>콘솔에서 해 보기 · {screen.try.label} →</a>
+  </div>
+  {caps.length > 0 && (
+    <ul class="sp-caps" aria-label="이 화면의 다른 캡처">
+      {caps.map((c: any) => (
+        <li><a href={u(c.file)} target="_blank" rel="noopener"><img src={u(c.crop || c.file)} alt="" loading="lazy" /><span>{c.caption}</span></a></li>
+      ))}
+    </ul>
+  )}
+</div>
+<style>
+.sp{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:"scene info" "caps info";grid-template-rows:auto 1fr;gap:10px 28px;align-items:start}
+.sp[hidden]{display:none}
+.sp-scene{grid-area:scene;min-width:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.sp-scene figcaption{font-size:12px;color:var(--muted)}
+.sp-caps{grid-area:caps;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sp-caps a{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.4;color:var(--muted);text-decoration:none}
+.sp-caps a:hover{color:var(--navy)}
+.sp-caps img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;border:1px solid var(--line);border-radius:6px;background:var(--slot)}
+.sp-info{grid-area:info;min-width:0;display:flex;flex-direction:column;gap:6px}
+.sp-crumb{font-size:13px;color:var(--muted)}
+h2{margin:0;font-size:24px;font-weight:700}
+.sp-feats{list-style:none;margin:8px 0 0;padding:0}
+.sp-feats li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--slot)}
+.sp-f{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.6}
+.sp-f a{font-size:12px;font-weight:500;align-self:flex-start}
+.kind{font-size:11px;padding:2px 7px;border-radius:4px;white-space:nowrap;color:var(--navy);flex:none}
+.kind.screen{background:var(--chip)}
+.kind.api{border:1px dashed var(--navy)}
+.kind.off{border:1px dashed var(--gray-bar);color:var(--muted)}
+.sp-try{margin-top:14px;align-self:flex-start;font-size:15px;padding:12px 18px}
+@media (max-width:900px){
+  .sp{grid-template-columns:minmax(0,1fr);grid-template-areas:"scene" "info" "caps";grid-template-rows:none;gap:20px}
+  .sp-caps{grid-template-columns:1fr 1fr}
+  .sp-try{align-self:stretch;justify-content:center}
+}
+</style>

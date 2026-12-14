@@ -1,0 +1,75 @@
+---
+// 그룹 버튼 × 화면 탭. 상태는 주소 해시(#그룹/화면, 예: #inc/detail). 그룹만 주면 첫 화면.
+import data from "../../data/features.json";
+import ScreenPanel from "./ScreenPanel.astro";
+const groups = (data as any).groups;
+const DEF = { g: "inc", s: "detail" };
+---
+<div class="ft" data-default={`${DEF.g}/${DEF.s}`}>
+  <div class="ft-bar">
+    <div class="wrap ft-bar-in">
+      <div class="ft-groups" role="group" aria-label="콘솔 그룹">
+        {groups.map((g: any) => <button type="button" class="ft-g" data-g={g.id} aria-pressed={String(g.id === DEF.g)}>{g.name}</button>)}
+      </div>
+      {groups.map((g: any) => (
+        <div class="ft-screens" role="tablist" aria-label={`${g.name} 화면`} data-g={g.id} hidden={g.id !== DEF.g}>
+          {g.screens.map((s: any) => (
+            <button type="button" role="tab" class="ft-s" id={`t-${g.id}-${s.id}`} aria-controls={`p-${g.id}-${s.id}`}
+              data-key={`${g.id}/${s.id}`} aria-selected={String(g.id === DEF.g && s.id === DEF.s)} tabindex={g.id === DEF.g && s.id === DEF.s ? 0 : -1}>{s.name}</button>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <section class="wrap ft-body" aria-live="polite">
+    {groups.map((g: any) => g.screens.map((s: any) => <ScreenPanel group={g} screen={s} active={g.id === DEF.g && s.id === DEF.s} />))}
+  </section>
+</div>
+<style>
+.ft-bar{background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ft-bar-in{padding-top:18px;padding-bottom:18px;display:flex;flex-direction:column;gap:14px}
+.ft-groups{display:flex;gap:6px;flex-wrap:wrap}
+.ft-g{font:inherit;font-size:15px;font-weight:500;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.ft-g[aria-pressed="true"]{font-weight:700;border-color:var(--navy);background:var(--navy);color:#fff}
+.ft-screens{display:flex;gap:0 14px;flex-wrap:wrap}
+.ft-screens[hidden]{display:none}
+.ft-s{font:inherit;font-size:14px;padding:6px 4px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+.ft-s[aria-selected="true"]{font-weight:700;border-bottom-color:var(--navy);color:var(--navy)}
+.ft-body{padding-top:36px;padding-bottom:64px}
+@media (max-width:720px){ .ft-body{padding-top:24px;padding-bottom:40px} .ft-g{font-size:14px;padding:8px 14px} }
+</style>
+<script>
+  const root = document.querySelector<HTMLElement>(".ft")!;
+  const first: Record<string, string> = {};
+  root.querySelectorAll<HTMLElement>(".ft-screens").forEach((l) => (first[l.dataset.g!] = l.querySelector<HTMLElement>(".ft-s")!.dataset.key!));
+  const keys = new Set(Array.from(root.querySelectorAll<HTMLElement>(".ft-s"), (b) => b.dataset.key!));
+  function resolve(h: string) {
+    const k = decodeURIComponent(h.replace(/^#/, ""));
+    if (keys.has(k)) return k;
+    if (first[k]) return first[k];
+    return root.dataset.default!;
+  }
+  function show(key: string, write: boolean) {
+    const g = key.split("/")[0];
+    root.querySelectorAll<HTMLElement>(".ft-g").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.g === g)));
+    root.querySelectorAll<HTMLElement>(".ft-screens").forEach((l) => (l.hidden = l.dataset.g !== g));
+    root.querySelectorAll<HTMLElement>(".ft-s").forEach((b) => {
+      const on = b.dataset.key === key;
+      b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1;
+    });
+    root.querySelectorAll<HTMLElement>(".sp").forEach((p) => (p.hidden = p.dataset.key !== key));
+    if (write && location.hash.slice(1) !== key) history.replaceState(null, "", "#" + key);
+  }
+  root.querySelectorAll<HTMLElement>(".ft-g").forEach((b) => b.addEventListener("click", () => show(first[b.dataset.g!], true)));
+  root.querySelectorAll<HTMLElement>(".ft-s").forEach((b) => {
+    b.addEventListener("click", () => show(b.dataset.key!, true));
+    b.addEventListener("keydown", (e) => {          // 탭 목록 안에서 좌우 화살표로 이동
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const list = Array.from(b.parentElement!.querySelectorAll<HTMLElement>(".ft-s"));
+      const n = list[(list.indexOf(b) + (e.key === "ArrowRight" ? 1 : list.length - 1)) % list.length];
+      n.focus(); show(n.dataset.key!, true); e.preventDefault();
+    });
+  });
+  window.addEventListener("hashchange", () => show(resolve(location.hash), false));
+  if (location.hash) show(resolve(location.hash), false);
+</script>

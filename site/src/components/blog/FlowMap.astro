@@ -1,0 +1,342 @@
+---
+// 흐름 지도 — 시안 Devlog-A '흐름 지도' 탭. 가로 날짜, 세로 줄 = 종류 · 에픽 · 작성자.
+// 데이터: src/data/graph.json (scripts/build_blog_data.py). 노드를 누르면 앞뒤로 이어진 기록과 선만 밝게, 아래 설명 칸에 상세.
+import graph from "../../data/graph.json";
+import { allPosts } from "./posts";
+import { u } from "../../lib/url";
+const ps = await allPosts();
+const posts = Object.fromEntries(ps.map((p) => [p.data.slug, { t: p.data.title, href: u(`blog/${p.data.slug}/`) }]));
+const g: any = graph;
+const payload = JSON.stringify({
+  kinds: g.kinds, epics: g.epics, aliases: g.aliases, nodes: g.nodes, edges: g.edges, posts,
+  base: u("/"), basis: g.basis,
+}).replace(/</g, "\\u003c");
+const kinds = Object.entries(g.kinds) as [string, any][];
+---
+<div class="fm" id="flowmap">
+  <div class="fm-bar">
+    <div class="fm-legend" role="group" aria-label="종류 보이기·숨기기">
+      {kinds.map(([k, v]) => (
+        <button type="button" class="fm-lg" data-kind={k} aria-pressed="true">
+          <svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true">
+            {v.shape === "circle" && <circle r="6" fill={v.color} />}
+            {v.shape === "diamond" && <rect x="-4.5" y="-4.5" width="9" height="9" transform="rotate(45)" fill={v.color} />}
+            {v.shape === "triangle" && <polygon points="0,-6 6.5,5.5 -6.5,5.5" fill={v.color} />}
+            {v.shape === "square" && <rect x="-5" y="-5" width="10" height="10" fill={v.color} />}
+            {v.shape === "hollow" && <rect x="-4.5" y="-4.5" width="9" height="9" fill="#fff" stroke={v.color} stroke-width="2.4" />}
+          </svg>
+          {v.label}
+        </button>
+      ))}
+    </div>
+    <div class="fm-ctl">
+      <label>세로 줄
+        <select id="fm-lane">
+          <option value="kind">종류</option>
+          <option value="epic">에픽</option>
+          <option value="author">작성자</option>
+        </select>
+      </label>
+      <label class="fm-chk"><input type="checkbox" id="fm-chain" /> 이어진 기록 모두</label>
+      <button type="button" id="fm-clear" class="fm-btn">선택 해제</button>
+    </div>
+  </div>
+  <div class="fm-box">
+    <div class="fm-labels" id="fm-labels" aria-hidden="true"></div>
+    <div class="fm-scroll" id="fm-scroll" tabindex="0" aria-label="흐름 지도 (가로로 움직여 날짜를 넘김)">
+      <svg id="fm-svg" role="group" aria-label="기록 노드"></svg>
+    </div>
+  </div>
+  <div class="fm-detail" id="fm-detail" aria-live="polite">
+    <div class="fm-d-meta">노드를 누르면 앞뒤로 이어진 기록만 밝게 남습니다</div>
+    <div class="fm-d-title">선택 없음</div>
+    <div class="fm-d-sum">같은 노드를 다시 누르거나 선택 해제를 누르면 원래대로 돌아갑니다. 범례를 누르면 그 종류를 숨깁니다.</div>
+  </div>
+  <p class="fm-note">노드와 선은 기록에서 자동으로 뽑았습니다. 선 = 일지 항목의 PR·세션 필드, 문서·devlog 를 병합한 PR, 쌓은 PR 의 base 브랜치, 계획 변경이 적힌 날의 일지, 결정 문서의 출처. 원천 sero-agent main <span class="mono">{g.basis["sero-agent"]}</span> · sero-pm 기록 ({g.basis.generated}).</p>
+  <script type="application/json" id="fm-data" set:html={payload} />
+</div>
+<style>
+.fm-bar{display:flex;gap:14px 18px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:13px;color:#33405A}
+.fm-legend{display:flex;gap:6px 4px;flex-wrap:wrap}
+.fm-lg{display:flex;align-items:center;gap:6px;font:inherit;font-size:13px;color:#33405A;background:none;border:1px solid transparent;border-radius:6px;padding:4px 8px;cursor:pointer}
+.fm-lg:hover{border-color:var(--line)}
+.fm-lg[aria-pressed="false"]{opacity:.4;text-decoration:line-through}
+.fm-ctl{display:flex;gap:12px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.fm-ctl select{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;margin-left:6px;font-weight:700;color:var(--ink)}
+.fm-chk{display:flex;align-items:center;gap:6px;cursor:pointer}
+.fm-btn{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;color:var(--ink)}
+.fm-btn:hover{border-color:var(--navy)}
+.fm-box{display:flex;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fm-labels{flex:0 0 108px;position:relative;border-right:1px solid #E6EBF3;background:#fff;font-size:12px;color:var(--muted)}
+.fm-labels :global(div){position:absolute;left:12px;right:6px;line-height:1.3}
+.fm-scroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden}
+.fm-scroll:focus-visible{outline-offset:-3px}
+#fm-svg{display:block}
+#fm-svg :global(.n){cursor:pointer;outline:none}
+#fm-svg :global(.n:focus-visible .hit){stroke:#1F4FA0;stroke-width:3}
+#fm-svg :global(.hit){fill:transparent}
+#fm-svg :global(.n.sel .ring){stroke:#0E3471;stroke-width:2;fill:none}
+#fm-svg :global(.lbl){font-size:11px;fill:#33405A;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+#fm-svg :global(.lbl.sel){font-weight:700;fill:#0E3471;font-size:12px}
+#fm-svg :global(.e){fill:none;stroke:#B9C3D6;stroke-width:1.2;opacity:.55}
+#fm-svg :global(.e.on){stroke:#0E3471;stroke-width:2;opacity:1}
+#fm-svg :global(.dim){opacity:.15}
+#fm-svg :global(.e.dim){opacity:.06}
+#fm-svg :global(.ax){font-size:11px;fill:#556079;font-family:var(--mono)}
+#fm-svg :global(.grid){stroke:#E6EBF3}
+#fm-svg :global(.grid.m){stroke:#DCE2EC;stroke-dasharray:3 3}
+#fm-svg :global(.lane){stroke:#EEF2F8}
+.fm-detail{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px;min-height:96px}
+.fm-detail :global(.fm-d-meta){font-size:12px;color:var(--muted)}
+.fm-detail :global(.fm-d-title){font-weight:700;font-size:17px;margin:2px 0 4px;word-break:break-word}
+.fm-detail :global(.fm-d-sum){font-size:14px;color:#33405A;line-height:1.6;word-break:break-word}
+.fm-detail :global(.muted){color:var(--muted)}
+.fm-detail :global(.fm-items){margin:8px 0 0;padding-left:18px;font-size:13px;color:#33405A;line-height:1.55}
+.fm-detail :global(.fm-links){display:flex;gap:8px 16px;flex-wrap:wrap;margin-top:10px;font-size:14px;font-weight:700}
+.fm-detail :global(.fm-rel){display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:12px}
+.fm-detail :global(.fm-rel b){color:var(--muted);font-weight:500;margin-right:2px;align-self:center}
+.fm-detail :global(.fm-rel button){font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm-detail :global(.fm-rel button:hover){border-color:var(--navy)}
+.fm-note{margin:10px 0 0;font-size:12px;color:var(--muted)}
+@media (max-width:720px){ .fm-labels{flex-basis:72px;font-size:11px} .fm-labels :global(div){left:8px} .fm-ctl{margin-left:0} }
+</style>
+<script>
+  type N = { id: string; kind: string; date: string; title: string; summary: string; author?: string; epic: string; cards: string[]; url: string; posts?: string[]; items?: any[]; date_note?: string; source?: string; count?: number; status?: string };
+  const root = document.getElementById("flowmap");
+  if (root) {
+    const D = JSON.parse(document.getElementById("fm-data")!.textContent || "{}");
+    const nodes: N[] = D.nodes;
+    const byId: Record<string, N> = Object.fromEntries(nodes.map((n) => [n.id, n]));
+    const edges: [string, string, string][] = D.edges;
+    const adj: Record<string, { to: string; t: string; dir: 1 | -1 }[]> = {};
+    edges.forEach(([a, b, t]) => {
+      (adj[a] ||= []).push({ to: b, t, dir: 1 });
+      (adj[b] ||= []).push({ to: a, t, dir: -1 });
+    });
+    const KO: Record<string, string> = Object.fromEntries(Object.entries(D.kinds).map(([k, v]: any) => [k, v.short]));
+    const svg = document.getElementById("fm-svg") as unknown as SVGSVGElement;
+    const labelsBox = document.getElementById("fm-labels")!;
+    const scroller = document.getElementById("fm-scroll")!;
+    const detail = document.getElementById("fm-detail")!;
+    const laneSel = document.getElementById("fm-lane") as HTMLSelectElement;
+    const chain = document.getElementById("fm-chain") as HTMLInputElement;
+    const NS = "http://www.w3.org/2000/svg";
+    const hidden = new Set<string>();
+    let sel: string | null = null;
+    let pos: Record<string, { x: number; y: number }> = {};
+
+    const day0 = new Date(nodes[0].date + "T00:00:00Z").getTime();
+    const dayIx = (d: string) => Math.round((new Date(d + "T00:00:00Z").getTime() - day0) / 864e5);
+    const nDays = dayIx(nodes[nodes.length - 1].date) + 1;
+    const DW = 46, SUB = 3, STEP = 14, TOP = 30, PADX = 20;
+
+    const laneKey = (n: N, mode: string) => mode === "kind" ? n.kind : mode === "epic" ? n.epic || "공통" : (n.author || "").split("·")[0] || "기록 없음";
+    const laneOrder = (mode: string, keys: string[]) => {
+      if (mode === "kind") return ["decision", "journal", "pr", "exp", "doc"].filter((k) => keys.includes(k));
+      if (mode === "epic") return ["A", "B", "C", "D", "E", "F", "G", "공통", "pm"].filter((k) => keys.includes(k)).concat(keys.filter((k) => !["A", "B", "C", "D", "E", "F", "G", "공통", "pm"].includes(k)));
+      const cnt: Record<string, number> = {}; nodes.forEach((n) => { const k = laneKey(n, mode); cnt[k] = (cnt[k] || 0) + 1; });
+      return keys.sort((a, b) => (a === "기록 없음" ? 1 : b === "기록 없음" ? -1 : cnt[b] - cnt[a]));
+    };
+    const laneName = (mode: string, k: string) => mode === "kind" ? D.kinds[k].label : mode === "epic" ? (k.length === 1 ? `${k}. ${D.epics[k] || ""}` : D.epics[k] || k) : k;
+
+    function el(tag: string, attrs: Record<string, any> = {}, parent?: Element) {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      parent?.appendChild(e);
+      return e;
+    }
+    function shape(n: N, g: Element) {
+      const c = D.kinds[n.kind].color, s = D.kinds[n.kind].shape;
+      if (s === "circle") el("circle", { r: 5.5, fill: c }, g);
+      else if (s === "diamond") el("rect", { x: -4.2, y: -4.2, width: 8.4, height: 8.4, transform: "rotate(45)", fill: c }, g);
+      else if (s === "triangle") el("polygon", { points: "0,-6 6.2,5 -6.2,5", fill: c }, g);
+      else if (s === "square") el("rect", { x: -4.6, y: -4.6, width: 9.2, height: 9.2, fill: c }, g);
+      else el("rect", { x: -4.2, y: -4.2, width: 8.4, height: 8.4, fill: "#fff", stroke: c, "stroke-width": 2.2 }, g);
+    }
+
+    function draw() {
+      const mode = laneSel.value;
+      const vis = nodes.filter((n) => !hidden.has(n.kind));
+      const keys = [...new Set(vis.map((n) => laneKey(n, mode)))];
+      const lanes = laneOrder(mode, keys);
+      // 줄마다 같은 날 노드를 SUB 칸씩 쌓기
+      const slot: Record<string, number> = {};
+      const laneRows: Record<string, number> = {};
+      const local: Record<string, { lane: string; d: number; k: number }> = {};
+      vis.forEach((n) => {
+        const L = laneKey(n, mode), d = dayIx(n.date), key = L + "|" + d;
+        const k = slot[key] = (slot[key] ?? -1) + 1;
+        local[n.id] = { lane: L, d, k };
+        laneRows[L] = Math.max(laneRows[L] || 1, Math.floor(k / SUB) + 1);
+      });
+      const laneY: Record<string, number> = {};
+      let y = TOP;
+      lanes.forEach((L) => { laneY[L] = y; y += Math.max(44, laneRows[L] * STEP + 24); });
+      const H = y + 26, W = PADX * 2 + nDays * DW;
+      pos = {};
+      vis.forEach((n) => {
+        const { lane, d, k } = local[n.id];
+        const col = k % SUB, row = Math.floor(k / SUB);
+        pos[n.id] = { x: PADX + d * DW + 9 + col * 14, y: laneY[lane] + 18 + row * STEP };
+      });
+      svg.replaceChildren();
+      svg.setAttribute("width", String(W)); svg.setAttribute("height", String(H));
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      // 줄 구분·이름
+      labelsBox.replaceChildren(); labelsBox.style.height = H + "px";
+      lanes.forEach((L, i) => {
+        if (i) el("line", { x1: 0, x2: W, y1: laneY[L] - 3, y2: laneY[L] - 3, class: "lane" }, svg);
+        const dv = document.createElement("div"); dv.style.top = laneY[L] + 8 + "px"; dv.textContent = laneName(mode, L); labelsBox.appendChild(dv);
+      });
+      // 날짜 축: 월요일마다 선, 달 첫날 굵게
+      for (let d = 0; d < nDays; d++) {
+        const dt = new Date(day0 + d * 864e5);
+        const x = PADX + d * DW;
+        if (dt.getUTCDate() === 1 || dt.getUTCDay() === 1) {
+          el("line", { x1: x, x2: x, y1: TOP - 6, y2: H - 22, class: "grid" + (dt.getUTCDate() === 1 ? "" : " m") }, svg);
+          const t = el("text", { x: x + 3, y: H - 8, class: "ax" }, svg);
+          t.textContent = `${String(dt.getUTCMonth() + 1).padStart(2, "0")}/${String(dt.getUTCDate()).padStart(2, "0")}`;
+          const t2 = el("text", { x: x + 3, y: 16, class: "ax" }, svg); t2.textContent = t.textContent;
+        }
+      }
+      // 선
+      const eg = el("g", {}, svg);
+      edges.forEach(([a, b, t], i) => {
+        const p = pos[a], q = pos[b]; if (!p || !q) return;
+        const mx = (p.x + q.x) / 2;
+        const path = el("path", { d: `M${p.x},${p.y} C${mx},${p.y} ${mx},${q.y} ${q.x},${q.y}`, class: "e", "data-a": a, "data-b": b, "data-i": i }, eg);
+        const tt = el("title", {}, path); tt.textContent = t;
+      });
+      // 노드
+      const ng = el("g", {}, svg);
+      vis.forEach((n) => {
+        const p = pos[n.id];
+        const g = el("g", { class: "n", transform: `translate(${p.x},${p.y})`, tabindex: 0, role: "button", "data-id": n.id,
+          "aria-label": `${KO[n.kind]} ${n.date} ${n.title}` }, ng);
+        el("circle", { r: 8, class: "hit" }, g);
+        el("circle", { r: 9, class: "ring", fill: "none" }, g);
+        shape(n, g);
+        const tt = el("title", {}, g); tt.textContent = `${KO[n.kind]} · ${n.date}\n${n.title}`;
+      });
+      el("g", { id: "fm-lbls" }, svg);
+      apply();
+    }
+
+    function near(id: string): Set<string> {
+      const s = new Set([id]);
+      if (!chain.checked) { (adj[id] || []).forEach((e) => s.add(e.to)); return s; }
+      // 앞쪽(과거)과 뒤쪽(미래)으로 끝까지
+      for (const dir of [1, -1] as const) {
+        const q = [id], seen = new Set([id]);
+        while (q.length) {
+          const c = q.shift()!;
+          (adj[c] || []).filter((e) => e.dir === dir).forEach((e) => { if (!seen.has(e.to)) { seen.add(e.to); s.add(e.to); q.push(e.to); } });
+        }
+      }
+      return s;
+    }
+
+    function label(id: string, cls = "") {
+      const p = pos[id], n = byId[id]; if (!p || !n) return;
+      const t = el("text", { x: p.x, y: p.y - 11, "text-anchor": "middle", class: "lbl " + cls }, document.getElementById("fm-lbls")!);
+      const s = n.title.length > 22 ? n.title.slice(0, 21) + "…" : n.title;
+      t.textContent = s;
+    }
+
+    function apply() {
+      const lit = sel ? near(sel) : null;
+      svg.querySelectorAll<SVGGElement>(".n").forEach((g) => {
+        const id = g.dataset.id!;
+        g.classList.toggle("dim", !!lit && !lit.has(id));
+        g.classList.toggle("sel", id === sel);
+        g.setAttribute("aria-pressed", String(id === sel));
+      });
+      svg.querySelectorAll<SVGPathElement>(".e").forEach((e) => {
+        const a = e.dataset.a!, b = e.dataset.b!;
+        const on = !!lit && lit.has(a) && lit.has(b) && (chain.checked || a === sel || b === sel);
+        e.classList.toggle("on", on);
+        e.classList.toggle("dim", !!lit && !on);
+      });
+      const L = document.getElementById("fm-lbls")!; L.replaceChildren();
+      if (lit) { lit.forEach((id) => id !== sel && lit.size <= 40 && label(id)); if (sel) label(sel, "sel"); }
+      else nodes.filter((n) => n.posts?.length && pos[n.id]).forEach((n) => label(n.id));
+      renderDetail();
+    }
+
+    const esc = (s: any) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+    function renderDetail() {
+      if (!sel || !byId[sel]) {
+        detail.innerHTML = `<div class="fm-d-meta">노드를 누르면 앞뒤로 이어진 기록만 밝게 남습니다</div><div class="fm-d-title">선택 없음</div><div class="fm-d-sum">같은 노드를 다시 누르거나 선택 해제를 누르면 원래대로 돌아갑니다. 범례를 누르면 그 종류를 숨깁니다. 노드 ${nodes.length}개 · 선 ${edges.length}개.</div>`;
+        return;
+      }
+      const n = byId[sel];
+      const meta = [D.kinds[n.kind].short, n.date + (n.date_note ? ` (${n.date_note})` : ""), n.author, n.epic && n.epic.length === 1 ? `에픽 ${n.epic}` : "", n.cards?.length ? n.cards.slice(0, 6).join("·") : ""].filter(Boolean).join(" · ");
+      const links: string[] = [];
+      if (n.url) links.push(`<a href="${esc(n.url)}" rel="noopener">원본 기록 열기 →</a>`);
+      if (n.kind === "exp") links.push(`<a href="${D.base}docs/#results">문서 › 결과 →</a>`);
+      if (n.kind === "journal" || n.kind === "decision") links.push(`<a href="${D.base}blog/?tab=weeks&week=${weekOf(n.date)}">주간 기록에서 보기 →</a>`);
+      (n.posts || []).forEach((s) => D.posts[s] && links.push(`<a href="${D.posts[s].href}">글: ${esc(D.posts[s].t)} →</a>`));
+      const items = n.items?.length ? `<ul class="fm-items">${n.items.slice(0, 8).map((i: any) => `<li>${esc(i.time ? i.time + " " : "")}${esc(i.text)}${i.decider && i.decider !== "기재 없음" ? ` <span class="muted">(${esc(i.decider)})</span>` : ""}</li>`).join("")}${n.items.length > 8 ? `<li class="muted">외 ${n.items.length - 8}건</li>` : ""}</ul>` : "";
+      const rel = (adj[sel] || []).slice().sort((a, b) => (byId[a.to]?.date || "").localeCompare(byId[b.to]?.date || ""));
+      const prev = rel.filter((r) => r.dir === -1), next = rel.filter((r) => r.dir === 1);
+      const btn = (r: any) => byId[r.to] ? `<button type="button" data-go="${esc(r.to)}" title="${esc(r.t)}">${esc(KO[byId[r.to].kind])} · ${esc(byId[r.to].title.slice(0, 40))}</button>` : "";
+      detail.innerHTML = `<div class="fm-d-meta">${esc(meta)}</div><div class="fm-d-title">${esc(n.title)}</div>
+        <div class="fm-d-sum">${esc(n.summary && n.title.replace(/^#\d+ /, "") !== n.summary ? n.summary : "")}${n.source ? ` <span class="muted">(출처: ${esc(n.source)})</span>` : ""}</div>${items}
+        ${prev.length ? `<div class="fm-rel"><b>앞</b>${prev.map(btn).join("")}</div>` : ""}
+        ${next.length ? `<div class="fm-rel"><b>뒤</b>${next.map(btn).join("")}</div>` : ""}
+        ${links.length ? `<div class="fm-links">${links.join("")}</div>` : ""}`;
+      detail.querySelectorAll<HTMLButtonElement>("[data-go]").forEach((b) => b.addEventListener("click", () => select(b.dataset.go!, true)));
+    }
+    function weekOf(d: string) {
+      const t = new Date(d + "T00:00:00Z"); const wd = (t.getUTCDay() + 6) % 7;
+      return new Date(t.getTime() - wd * 864e5).toISOString().slice(0, 10);
+    }
+
+    function select(id: string | null, scroll = false) {
+      if (id && D.aliases?.[id]) id = D.aliases[id];
+      if (id && !byId[id]) id = null;
+      if (id && hidden.has(byId[id].kind)) { hidden.delete(byId[id].kind); syncLegend(); draw(); }
+      sel = id;
+      apply();
+      const url = new URL(location.href);
+      if (id) url.searchParams.set("node", id); else url.searchParams.delete("node");
+      history.replaceState(null, "", url);
+      if (id && scroll && pos[id]) {
+        scroller.scrollLeft = Math.max(0, pos[id].x - scroller.clientWidth / 2);
+      }
+    }
+    function syncLegend() {
+      root!.querySelectorAll<HTMLButtonElement>(".fm-lg").forEach((b) => b.setAttribute("aria-pressed", String(!hidden.has(b.dataset.kind!))));
+    }
+
+    svg.addEventListener("click", (e) => {
+      const g = (e.target as Element).closest(".n") as SVGGElement | null;
+      if (g) select(sel === g.dataset.id ? null : g.dataset.id!);
+      else select(null);
+    });
+    svg.addEventListener("keydown", (e) => {
+      const g = (e.target as Element).closest(".n") as SVGGElement | null;
+      if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(sel === g.dataset.id ? null : g.dataset.id!); }
+      if (e.key === "Escape") select(null);
+    });
+    root.querySelectorAll<HTMLButtonElement>(".fm-lg").forEach((b) => b.addEventListener("click", () => {
+      const k = b.dataset.kind!;
+      hidden.has(k) ? hidden.delete(k) : hidden.add(k);
+      if (sel && hidden.has(byId[sel].kind)) sel = null;
+      syncLegend(); draw();
+    }));
+    laneSel.addEventListener("change", () => draw());
+    chain.addEventListener("change", () => apply());
+    document.getElementById("fm-clear")!.addEventListener("click", () => select(null));
+
+    draw();
+    const want = new URL(location.href).searchParams.get("node");
+    const start = () => {
+      if (want) select(want, true);
+      else scroller.scrollLeft = scroller.scrollWidth; // 처음엔 최근 쪽
+    };
+    // 탭이 숨겨져 있으면 폭이 0 — 보일 때 한 번 더
+    start();
+    document.addEventListener("blog:tab", (e: any) => { if (e.detail === "map") { if (sel) select(sel, true); else if (!want) scroller.scrollLeft = scroller.scrollWidth; } });
+  }
+</script>

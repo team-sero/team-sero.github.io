@@ -1,0 +1,61 @@
+---
+// MD · 텍스트 문서를 사이트 안에서 읽는 페이지. 원본 사본은 public/docs-files/ (scripts/collect_docs.py 가 만듦).
+import fs from "node:fs";
+import path from "node:path";
+import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import Base from "../../layouts/Base.astro";
+import D from "../../data/docs.json";
+import { u } from "../../lib/url";
+import { subOfDoc, subHref } from "../../lib/docnav";
+
+export async function getStaticPaths() {
+  return (D.docs as any[]).filter((d) => d.render && d.file).map((d) => ({ params: { id: d.id }, props: { d } }));
+}
+const { d } = Astro.props as { d: Record<string, any> };
+const byId = new Map((D.docs as any[]).map((x) => [x.id, x]));
+const raw = fs.readFileSync(path.join(process.cwd(), "public", d.file), "utf-8");
+let html = "";
+if (d.render === "md") {
+  const md = await createMarkdownProcessor({ syntaxHighlight: false, gfm: true });
+  html = (await md.render(raw)).code;
+}
+const where = subOfDoc(d);
+const TAB: Record<string, string> = { tech: "기술 문서", output: "산출물", team: "팀 지식" };
+const nw = d.supersededBy ? byId.get(d.supersededBy) : null;
+const props = [["종류", d.kind], ["묶음", d.group], ["작성", d.author], ["날짜", d.date], ["판", d.version], ["출처", d.source]].filter(([, v]) => v);
+---
+<Base title={d.title} active="docs" description={d.summary}>
+  <article class="wrap doc">
+    <nav class="crumb" aria-label="위치"><a href={u("docs/")}>문서</a> › <a href={u(where ? subHref(where.tab) : "docs/")}>{TAB[d.tab]}</a>{where?.sub && <> › <a href={u(subHref(where.tab, where.sub))}>{where.sub.label}</a></>}</nav>
+    <h1>{d.title}</h1>
+    <p class="props">{props.map(([k, v], i) => <span>{i > 0 && " · "}<span class="k">{k}</span> {v}</span>)}{d.status !== "현행" && <span class="st">{d.status}</span>}</p>
+    {d.status === "대체됨" && (
+      <p class="old" role="note">대체된 문서입니다.{nw && <> 새 판: <a href={u(`docs/${nw.id}/`)}>{nw.title}</a></>}</p>
+    )}
+    <p class="origin mono">원본: {d.origin} · <a href={u(d.file)}>사본 파일</a></p>
+    {d.render === "md" ? <div class="md" set:html={html} /> : <pre class="txt">{raw}</pre>}
+  </article>
+</Base>
+<style>
+.doc{max-width:860px;padding-top:28px;padding-bottom:56px}
+.crumb{font-size:13px;color:var(--muted)} .crumb a{color:var(--muted)}
+h1{font-size:28px;margin:10px 0 8px;overflow-wrap:anywhere}
+.props{font-size:13px;color:#33405A;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:0 4px}
+.k{color:var(--muted)}
+.st{margin-left:8px;font-size:12px;padding:1px 8px;border-radius:999px;background:#FFF4E5;color:#7A4B00}
+.old{background:#FFF4E5;color:#5B3A00;border-radius:6px;padding:8px 12px;font-size:14px}
+.origin{font-size:12px;color:var(--muted);overflow-wrap:anywhere;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+.md{font-size:15.5px;line-height:1.75;overflow-wrap:anywhere}
+.md :global(h1){font-size:24px;margin-top:28px} .md :global(h2){font-size:21px;margin-top:32px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.md :global(h3){font-size:17px;margin-top:24px}
+.md :global(table){border-collapse:collapse;font-size:14px;display:block;overflow-x:auto;max-width:100%}
+.md :global(th),.md :global(td){border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.md :global(th){background:#F7F9FC}
+.md :global(pre){background:#F2F5FA;border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.55}
+.md :global(code){font-family:var(--mono);font-size:.88em}
+.md :global(:not(pre)>code){background:#EEF2F8;border-radius:4px;padding:1px 5px}
+.md :global(blockquote){margin:16px 0;padding:4px 16px;border-left:3px solid var(--navy);color:#33405A;background:var(--soft)}
+.md :global(img){max-width:100%}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:13px;line-height:1.6;background:#F7F9FC;border:1px solid var(--line);border-radius:8px;padding:16px}
+@media (max-width:720px){ h1{font-size:22px} .md{font-size:15px} }
+</style>

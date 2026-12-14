@@ -1,0 +1,35 @@
+---
+const items = [
+  ["사람이 승인한 것만 실행", "본인이 요청한 승격은 본인이 승인하지 못합니다."],
+  ["근거가 남는 진단", "조사 단계마다 무엇을 조회했는지 다시 봅니다."],
+  ["가드레일 한 곳에서 차단", "위험한 조치는 하나의 차단 지점을 지나갑니다."],
+  ["변경은 PR로", "조치와 규칙 변경은 GitOps PR로 올라갑니다."],
+  ["사건마다 토큰 예산", "조사 한 번에 쓸 수 있는 양에 상한이 있습니다."],
+  ["모델 바꿔 끼우기", "Claude와 OpenAI 모델을 설정으로 바꿉니다."],
+];
+---
+<section class="trust" aria-labelledby="trust-h">
+  <div class="wrap trust-in">
+    <h2 id="trust-h">에이전트에게 맡겨도 되는 이유</h2>
+    <ul class="tr-grid">
+      {items.map(([t, d]) => <li><b>{t}</b><p>{d}</p></li>)}
+    </ul>
+  </div>
+</section>
+<style>
+.trust{background:var(--soft);border-top:1px solid var(--line)}
+.trust-in{padding-top:64px;padding-bottom:64px;display:flex;flex-direction:column;gap:24px}
+h2{margin:0;font-size:30px;font-weight:900}
+.tr-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tr-grid li{padding:22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tr-grid li:nth-child(3n){border-right:0}
+.tr-grid li:nth-last-child(-n+3){border-bottom:0}
+.tr-grid p{font-size:14px;color:var(--muted);margin:6px 0 0;line-height:1.6}
+@media (max-width:720px){
+  .trust-in{padding-top:40px;padding-bottom:40px;gap:20px}
+  h2{font-size:24px}
+  .tr-grid{grid-template-columns:1fr}
+  .tr-grid li,.tr-grid li:nth-child(3n){border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  .tr-grid li:last-child{border-bottom:0}
+}
+</style>

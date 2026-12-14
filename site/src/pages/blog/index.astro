@@ -1,0 +1,129 @@
+---
+// 블로그 목록 — 시안 Devlog-A. 탭 3개: 글 · 흐름 지도 · 주간 기록 (?tab=posts|map|weeks)
+import Base from "../../layouts/Base.astro";
+import PostCard from "../../components/blog/PostCard.astro";
+import FlowMap from "../../components/blog/FlowMap.astro";
+import Weekly from "../../components/blog/Weekly.astro";
+import { allPosts, extra, CATEGORIES, coverUrl, postUrl, readMin } from "../../components/blog/posts";
+const ps = await allPosts();
+const feat = ps.find((p) => extra(p).featured) || ps[ps.length - 1];
+const rest = ps.filter((p) => p !== feat);
+const fd = feat.data;
+---
+<Base title="블로그" description="어떻게 만들었나 — 글로 읽고, 흐름 지도로 이어 보고, 주간 기록으로 찾습니다." active="blog">
+  <div class="bg">
+    <div class="wrap head">
+      <h1>블로그</h1>
+      <p>어떻게 만들었나 — 글로 읽고, 흐름 지도로 이어 보고, 주간 기록으로 찾습니다.</p>
+      <div class="tabs" role="tablist" aria-label="블로그 보기">
+        <button role="tab" id="tab-posts" aria-controls="p-posts" aria-selected="true" data-tab="posts">글</button>
+        <button role="tab" id="tab-map" aria-controls="p-map" aria-selected="false" tabindex="-1" data-tab="map">흐름 지도</button>
+        <button role="tab" id="tab-weeks" aria-controls="p-weeks" aria-selected="false" tabindex="-1" data-tab="weeks">주간 기록</button>
+      </div>
+    </div>
+    <div class="wrap body">
+      <section id="p-posts" role="tabpanel" aria-labelledby="tab-posts">
+        <div class="cats" role="group" aria-label="카테고리">
+          <button type="button" aria-pressed="true" data-cat="">전체</button>
+          {CATEGORIES.map((c) => <button type="button" aria-pressed="false" data-cat={c}>{c}</button>)}
+        </div>
+        <a class="feat" href={postUrl(fd.slug)} data-cat={fd.category}>
+          <img src={coverUrl(feat)} alt="" width="1600" height="900" />
+          <div class="feat-x">
+            <div class="feat-k">{fd.category} · 첫 글</div>
+            <h2>{fd.title}</h2>
+            <p>{fd.summary}</p>
+            <div class="feat-m">{fd.author} · {readMin(feat)}분</div>
+            <div class="feat-go">읽기 →</div>
+          </div>
+        </a>
+        <div class="grid">{rest.map((p) => <PostCard post={p} />)}</div>
+        <p class="none" id="cat-none" hidden>이 카테고리에는 아직 글이 없습니다.</p>
+        <p class="hint">글 맨 아래에는 "이 글의 기록" 칩(일지 · 결정 · 실험 · PR)이 붙고, 누르면 흐름 지도에서 그 노드가 켜진 채 열립니다.</p>
+      </section>
+      <section id="p-map" role="tabpanel" aria-labelledby="tab-map" hidden>
+        <FlowMap />
+      </section>
+      <section id="p-weeks" role="tabpanel" aria-labelledby="tab-weeks" hidden>
+        <Weekly />
+      </section>
+    </div>
+  </div>
+</Base>
+<style>
+.bg{background:#F7F9FC;min-height:70vh}
+.head{padding-top:32px}
+h1{margin:0 0 6px;font-size:32px;font-weight:700}
+.head p{margin:0 0 18px;font-size:15px;color:var(--muted)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{font:inherit;font-size:15px;font-weight:500;padding:10px 16px;background:transparent;border:0;border-bottom:3px solid transparent;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{font-weight:700;border-bottom-color:var(--navy);color:var(--navy)}
+.body{padding-top:24px;padding-bottom:56px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;font-size:14px}
+.cats button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.cats button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.feat{display:flex;gap:32px;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:32px;flex-wrap:wrap}
+.feat img{flex:1 1 520px;min-width:0;width:100%;min-height:300px;aspect-ratio:16/9;object-fit:cover;background:var(--chip)}
+.feat-x{flex:1 1 360px;min-width:0;padding:32px 32px 32px 0;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.feat-k{font-size:13px;color:var(--navy);font-weight:700}
+.feat h2{margin:0;font-size:30px;font-weight:900;line-height:1.3;word-break:keep-all}
+.feat p{margin:0;font-size:15px;line-height:1.7;color:var(--muted)}
+.feat-m{font-size:13px;color:var(--muted)}
+.feat-go{font-size:14px;font-weight:700}
+.feat:hover h2{color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px}
+.none{color:var(--muted)}
+.hint{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+@media (max-width:1000px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:720px){
+  .grid{grid-template-columns:1fr}
+  .feat img{flex-basis:100%;min-height:0}
+  .feat-x{padding:0 18px 22px}
+  .feat h2{font-size:24px}
+  .tabs button{padding:10px 12px}
+}
+</style>
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  function show(name: string, push = true) {
+    if (!tabs.some((t) => t.dataset.tab === name)) name = "posts";
+    tabs.forEach((t) => {
+      const on = t.dataset.tab === name;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")!)!.hidden = !on;
+    });
+    if (push) {
+      const url = new URL(location.href);
+      if (name === "posts") url.searchParams.delete("tab"); else url.searchParams.set("tab", name);
+      if (name !== "map") url.searchParams.delete("node");
+      if (name !== "weeks") url.searchParams.delete("week");
+      history.replaceState(null, "", url);
+    }
+    setTimeout(() => document.dispatchEvent(new CustomEvent("blog:tab", { detail: name })), 0);
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => show(t.dataset.tab!));
+    t.addEventListener("keydown", (e) => {
+      const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!d) return;
+      const n = tabs[(i + d + tabs.length) % tabs.length];
+      n.focus(); show(n.dataset.tab!);
+    });
+  });
+  const params = new URL(location.href).searchParams;
+  const initial = params.get("tab") || (params.get("node") ? "map" : params.get("week") ? "weeks" : "posts");
+  show(initial, false);
+
+  // 카테고리 칩: 목록 거르기
+  const cats = [...document.querySelectorAll<HTMLButtonElement>(".cats button")];
+  const cards = [...document.querySelectorAll<HTMLElement>("#p-posts [data-cat]:not(button)")];
+  cats.forEach((b) => b.addEventListener("click", () => {
+    const c = b.dataset.cat || "";
+    cats.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    let n = 0;
+    cards.forEach((el) => { const ok = !c || el.dataset.cat === c; el.hidden = !ok; if (ok) n++; });
+    document.getElementById("cat-none")!.hidden = n > 0;
+  }));
+</script>

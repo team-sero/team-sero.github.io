@@ -1,0 +1,24 @@
+{
+  "_설명": "YouTube 영상 ID 를 youtube 칸에 넣으면 바로 연결된다(빈 값이면 포스터 + '영상 준비 중'). start 는 초. chapters 의 t 도 초.",
+  "home-demo": {
+    "title": "대표 시연 · 예시 사건 INC-20261213-001",
+    "youtube": "",
+    "poster": "figures/video-poster.png",
+    "chapters": [
+      {"t": 0,   "label": "알럿 수신",       "step": "A-1"},
+      {"t": 15,  "label": "에이전트 조사",   "step": "A-3"},
+      {"t": 45,  "label": "진단 · 근거",     "step": "A-4"},
+      {"t": 65,  "label": "사람 승인",       "step": "A-7"},
+      {"t": 85,  "label": "반영 · 복구 확인", "step": "A-8"},
+      {"t": 105, "label": "회고 · 지식",     "step": "A-10"}
+    ]
+  },
+  "cli-demo": { "title": "CLI 시연 (첫 실제 장애 E2E)", "youtube": "", "poster": "" },
+  "scenario-A": { "title": "시나리오 A · 장애 대응", "youtube": "", "poster": "" },
+  "scenario-B": { "title": "시나리오 B · 런북 → 스킬", "youtube": "", "poster": "" },
+  "scenario-C": { "title": "시나리오 C · 지식이 쌓이는 과정", "youtube": "", "poster": "" },
+  "scenario-D": { "title": "시나리오 D · 에이전트가 나아지는 과정", "youtube": "", "poster": "" },
+  "steps": {
+    "_설명": "콘솔 단계별 짧은 영상(휴대폰 화면·기능 페이지 장면). 키는 단계 id(A-1 …). 값 = {youtube, start, end}. 비우면 해당 단계 캡처를 대신 보여 준다."
+  }
+}

@@ -1,0 +1,44 @@
+---
+import Base from "../../layouts/Base.astro";
+import FeatureTabs from "../../components/features/FeatureTabs.astro";
+import { u } from "../../lib/url";
+---
+<Base active="features" title="기능" description="콘솔 메뉴와 같은 세 그룹(인시던트 · 지식·표준 · 에이전트 관리)으로 본 S.E.R.O 기능. 기능마다 콘솔 체험의 해당 단계로 바로 열립니다.">
+  <section class="wrap fh">
+    <h1>기능</h1>
+    <p>콘솔 메뉴와 같은 세 그룹입니다. 화면을 고르면 장면 영상과 기능 목록이 바뀌고, "콘솔에서 해 보기"는 그 기능이 나오는 체험 단계로 바로 엽니다.</p>
+    <ul class="legend" aria-label="표시 설명">
+      <li><span class="kind screen">화면</span> 콘솔 화면이 있음</li>
+      <li><span class="kind api">API 패널</span> 화면은 없고 체험의 "뒤에서 일어나는 일" 패널에 녹화 응답으로 보여 줌</li>
+      <li><span class="kind off">체험 밖</span> 서버에는 있지만 체험판에는 없음</li>
+    </ul>
+  </section>
+  <FeatureTabs />
+  <section class="fcta">
+    <div class="wrap fcta-in">
+      <p>기능 하나씩보다 흐름으로 보고 싶다면</p>
+      <a href={u("console/?step=A-1")}>시나리오 A부터 체험하기</a>
+    </div>
+  </section>
+</Base>
+<style>
+.fh{padding-top:48px;padding-bottom:24px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-size:40px;font-weight:900}
+.fh p{margin:0;font-size:16px;line-height:1.7;color:var(--muted);max-width:760px}
+.legend{list-style:none;margin:0;padding:0;display:flex;gap:6px 18px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.legend li{display:flex;gap:6px;align-items:center}
+.kind{font-size:11px;padding:2px 7px;border-radius:4px;white-space:nowrap;color:var(--navy)}
+.kind.screen{background:var(--chip)} .kind.api{border:1px dashed var(--navy)} .kind.off{border:1px dashed var(--gray-bar);color:var(--muted)}
+.fcta{background:var(--navy);color:#fff}
+.fcta-in{padding-top:40px;padding-bottom:40px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.fcta p{flex:1 1 420px;margin:0;font-size:22px;font-weight:700}
+.fcta a{background:#fff;color:var(--navy);font-weight:700;padding:13px 22px;border-radius:6px;text-decoration:none}
+.fcta a:focus-visible{outline-color:#fff}
+@media (max-width:720px){
+  .fh{padding-top:28px}
+  h1{font-size:30px}
+  .fh p{font-size:15px}
+  .legend li{align-items:flex-start}
+  .fcta p{flex-basis:100%;font-size:18px}
+}
+</style>

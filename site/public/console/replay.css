@@ -1,0 +1,182 @@
+/* S.E.R.O 콘솔 체험 — 재생 레이어 스타일. 콘솔(어두운 화면) 위에 사이트 색(흰 바탕·남색)의 카드가 떠 있다. */
+:root {
+  --rp-navy: #0E3471; --rp-ink: #121A2C; --rp-muted: #556079; --rp-line: #DCE2EC; --rp-soft: #E6ECF7; --rp-card: #FFFFFF;
+  --rp-hi: #FFD166; --rp-veil: rgba(6, 9, 14, .62); --rp-veil-look: rgba(6, 9, 14, .10);
+  --rp-font: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* 체험판에서 빼는 것: 다음 라운드 자리표시 메뉴, 토큰·API 문서 링크(서버가 없음) */
+.rp .nav .head ~ .head, .rp .nav .off, .rp .side-foot { display: none !important; }
+
+#rp-veil { position: fixed; inset: 0; z-index: 9000; pointer-events: none; background: transparent; transition: background .2s; }
+#rp-veil.on.wait { background: var(--rp-veil); }
+#rp-veil.on.look { background: var(--rp-veil-look); }
+#rp-ring { position: fixed; z-index: 9001; pointer-events: none; border-radius: 10px; display: none;
+  box-shadow: 0 0 0 3px var(--rp-hi), 0 0 0 9999px var(--rp-veil); transition: left .18s, top .18s, width .18s, height .18s; }
+#rp-ring.on { display: block; animation: rp-pulse 1.6s ease-in-out infinite; }
+@keyframes rp-pulse { 50% { box-shadow: 0 0 0 6px rgba(255, 209, 102, .55), 0 0 0 9999px var(--rp-veil); } }
+
+#rp-bubble, #rp-bar, #rp-panel, #rp-modal .rp-card, #rp-toast, #rp-narrow > div {
+  font: 14px/1.55 var(--rp-font); color: var(--rp-ink); background: var(--rp-card); color-scheme: light; }
+#rp-bubble button, #rp-bar button, #rp-bar select, #rp-panel button, #rp-modal button, #rp-narrow button {
+  font: inherit; font-size: 13px; color: var(--rp-ink); background: #fff; border: 1px solid var(--rp-line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+:is(#rp-bubble, #rp-bar, #rp-modal) button.primary { background: var(--rp-navy); border-color: var(--rp-navy); color: #fff; font-weight: 700; }
+:is(#rp-bar, #rp-panel, #rp-modal) button.ghost { border-color: transparent; color: var(--rp-navy); }
+#rp-bar button.ghost.on { background: var(--rp-soft); }
+:is(#rp-bubble, #rp-bar, #rp-panel, #rp-modal) button:disabled { opacity: .4; cursor: default; }
+:is(#rp-bubble, #rp-bar, #rp-panel, #rp-modal, #rp-narrow) button:focus-visible { outline: 2px solid var(--rp-navy); outline-offset: 2px; }
+
+/* 말풍선 — 강조된 곳 바로 아래(공간이 없으면 위) */
+#rp-bubble { position: fixed; z-index: 9003; width: min(380px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .35); display: none; }
+#rp-bubble.on { display: block; }
+#rp-bubble:empty { display: none; }
+#rp-bubble .rp-bh { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--rp-navy); }
+#rp-bubble .rp-sub { color: var(--rp-muted); font-weight: 500; }
+#rp-bubble p { margin: 4px 0 0; }
+#rp-bubble .rp-bf { display: flex; justify-content: flex-end; margin-top: 10px; }
+#rp-bubble::before { content: ""; position: absolute; left: var(--ax, 50%); width: 12px; height: 12px; background: #fff; transform: translateX(-50%) rotate(45deg); }
+#rp-bubble[data-arrow="up"]::before { top: -6px; }
+#rp-bubble[data-arrow="down"]::before { bottom: -6px; }
+#rp-bubble[data-arrow="none"]::before { display: none; }
+
+/* 안내 막대 — 위 가운데 */
+#rp-bar { position: fixed; z-index: 9004; top: 10px; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 32px);
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; box-shadow: 0 6px 22px rgba(0, 0, 0, .35); white-space: nowrap; }
+#rp-bar:empty { display: none; }
+#rp-bar .rp-home { color: var(--rp-navy); font-weight: 700; font-size: 13px; text-decoration: none; padding: 0 6px; }
+#rp-bar select { padding: 5px 8px; }
+#rp-bar .rp-prog { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#rp-bar .rp-steps { display: flex; gap: 3px; }
+#rp-bar .rp-dot { width: 14px; height: 8px; padding: 0; border-radius: 4px; border: 0; background: var(--rp-line); }
+#rp-bar .rp-dot.done { background: #8FA6CC; }
+#rp-bar .rp-dot.now { background: var(--rp-navy); width: 22px; }
+#rp-bar .rp-count { font-size: 13px; color: var(--rp-ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+
+/* 시뮬레이터 띠 — 촬영 모드에서도 보인다(데이터 출처를 숨기지 않음) */
+#rp-band { position: fixed; z-index: 9002; left: 0; right: 0; bottom: 0; padding: 7px 16px; text-align: center;
+  font: 600 13px/1.4 var(--rp-font); color: #3A2A00; background: #FFD166; }
+.rp-sim body { padding-bottom: 34px; }
+
+/* 뒤에서 일어나는 일 — 오른쪽, 접기 */
+#rp-panel { position: fixed; z-index: 9004; top: 64px; right: 12px; bottom: 48px; width: min(400px, calc(100vw - 24px));
+  border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .4); padding: 12px 14px; overflow: auto; display: none; }
+#rp-panel.on { display: block; }
+#rp-panel .rp-ph { display: flex; justify-content: space-between; align-items: center; }
+#rp-panel .rp-back { margin: 6px 0 10px; color: #33405A; }
+#rp-panel .rp-none, #rp-panel .rp-foot { color: var(--rp-muted); font-size: 12px; }
+#rp-panel .rp-ex { border: 1px solid var(--rp-line); border-radius: 8px; margin-bottom: 8px; }
+#rp-panel .rp-ex.pending { opacity: .55; }
+#rp-panel summary { display: flex; gap: 8px; align-items: center; padding: 8px 10px; cursor: pointer; font-size: 12.5px; }
+#rp-panel summary code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px/1.4 "JetBrains Mono", ui-monospace, monospace; }
+#rp-panel .m { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--rp-soft); color: var(--rp-navy); }
+#rp-panel .m-POST, #rp-panel .m-PUT, #rp-panel .m-DELETE { background: var(--rp-navy); color: #fff; }
+#rp-panel .st { font: 12px "JetBrains Mono", monospace; color: #1D7A4C; }
+#rp-panel .st.s4, #rp-panel .st.s5 { color: #B42318; }
+#rp-panel .rp-lbl { font-size: 11px; color: var(--rp-muted); padding: 0 10px; }
+#rp-panel pre { margin: 2px 10px 10px; padding: 8px; max-height: 260px; overflow: auto; background: #F7F9FC; border-radius: 6px;
+  font: 11.5px/1.45 "JetBrains Mono", ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; color: #22304A; }
+
+#rp-toast { position: fixed; z-index: 9006; left: 50%; bottom: 56px; transform: translate(-50%, 12px); padding: 10px 16px; border-radius: 8px;
+  background: var(--rp-ink); color: #fff; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
+#rp-toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* 시작·끝 창 (시안 Console-Flow) */
+#rp-modal { position: fixed; inset: 0; z-index: 9005; background: rgba(70, 78, 94, .55); display: grid; place-items: center; padding: 16px; overflow: auto; }
+#rp-modal .rp-card { width: min(980px, 100%); box-sizing: border-box; background: #F7F9FC; border-radius: 16px; padding: 36px; box-shadow: 0 20px 60px rgba(0, 0, 0, .4);
+  display: flex; flex-direction: column; gap: 20px; max-height: calc(100vh - 32px); overflow: auto; }
+#rp-modal h2 { margin: 6px 0 6px; font-size: 28px; font-weight: 900; line-height: 1.3; }
+#rp-modal .rp-kicker { font-size: 13px; color: var(--rp-muted); }
+#rp-modal .rp-muted { color: var(--rp-muted); font-size: 15px; line-height: 1.6; margin: 0; }
+#rp-modal .rp-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+#rp-modal .rp-sc { display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 12px; background: #fff; border: 1px solid var(--rp-line); cursor: pointer; }
+#rp-modal .rp-sc.first { border: 2px solid var(--rp-navy); padding: 21px; }
+#rp-modal .rp-sc:hover { border-color: var(--rp-navy); }
+#rp-modal .rp-sc-go { all: unset; display: flex; flex-direction: column; gap: 10px; cursor: pointer; border-radius: 6px; }
+#rp-modal .rp-sc-go:focus-visible { outline: 2px solid var(--rp-navy); outline-offset: 4px; }
+#rp-modal .rp-sc-h { display: flex; align-items: center; gap: 10px; }
+#rp-modal .rp-sc-h b { font-size: 19px; }
+#rp-modal .rp-k { width: 34px; height: 34px; flex: none; border-radius: 8px; background: var(--rp-soft); color: var(--rp-navy); display: flex; align-items: center; justify-content: center; font-weight: 900; }
+#rp-modal .rp-sc.first .rp-k { background: var(--rp-navy); color: #fff; }
+#rp-modal .rp-tag { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--rp-navy); }
+#rp-modal .rp-sc .rp-muted { font-size: 14px; }
+#rp-modal .rp-n { font-size: 13px; color: var(--rp-muted); margin-top: auto; }
+#rp-modal button.rp-vlink, #rp-modal button.rp-link { all: unset; cursor: pointer; color: var(--rp-navy); font-size: inherit; border-radius: 4px; }
+#rp-modal button.rp-link { text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+#rp-modal button.rp-link.b { font-weight: 700; text-decoration: none; }
+:is(#rp-modal button.rp-vlink, #rp-modal button.rp-link, #rp-modal a):focus-visible { outline: 2px solid var(--rp-navy); outline-offset: 2px; }
+#rp-modal .rp-foot { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+#rp-modal .rp-foot .rp-muted { font-size: 14px; }
+#rp-modal .rp-site { margin-left: auto; color: var(--rp-muted); font-size: 14px; }
+#rp-modal .rp-row { display: flex; flex-wrap: wrap; gap: 8px; }
+#rp-modal .rp-btn { font-size: 13px; color: var(--rp-ink); background: #fff; border: 1px solid var(--rp-line); border-radius: 6px; padding: 6px 12px; text-decoration: none; }
+/* 끝 창 */
+#rp-modal .rp-endh { display: flex; align-items: center; gap: 12px; }
+#rp-modal .rp-endh h2 { margin: 2px 0 0; font-size: 26px; }
+#rp-modal .rp-ok { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--rp-navy); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+#rp-modal .rp-sum { margin: 0; font-size: 15px; line-height: 1.7; color: #33405A; }
+#rp-modal .rp-ends { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+#rp-modal .rp-ec { display: flex; flex-direction: column; gap: 2px; padding: 16px; border-radius: 10px; background: #fff; border: 1px solid var(--rp-line); color: var(--rp-ink); text-decoration: none; }
+#rp-modal .rp-ec b { font-size: 16px; }
+#rp-modal .rp-ec .rp-ec-s { font-size: 12px; color: var(--rp-muted); }
+#rp-modal .rp-ec .rp-ec-s + b + .rp-ec-s { margin-top: 4px; }
+#rp-modal .rp-ec.primary { background: var(--rp-navy); border-color: var(--rp-navy); color: #fff; }
+#rp-modal .rp-ec.primary .rp-ec-s { color: rgba(255, 255, 255, .8); }
+#rp-modal .rp-ec:hover { border-color: var(--rp-navy); }
+#rp-modal .rp-card:has(.rp-endh) { width: min(820px, 100%); }
+@media (max-width: 760px) { #rp-modal .rp-cards, #rp-modal .rp-ends { grid-template-columns: 1fr; } #rp-modal .rp-card { padding: 22px; } }
+
+/* 영상 — 안내 막대의 '영상'을 켜면 왼쪽 아래 작은 창 */
+#rp-bar .rp-vt { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--rp-muted); cursor: pointer; padding: 0 4px; }
+#rp-bar .rp-vt input { accent-color: var(--rp-navy); margin: 0; }
+#rp-video { position: fixed; z-index: 9004; left: 16px; bottom: 16px; width: min(360px, calc(100vw - 32px)); border-radius: 10px; overflow: hidden;
+  background: var(--rp-card); color: var(--rp-ink); font: 13px/1.5 var(--rp-font); box-shadow: 0 8px 28px rgba(0, 0, 0, .4); color-scheme: light; }
+#rp-video[hidden] { display: none; }
+.rp-sim #rp-video { bottom: 48px; }
+#rp-video .rp-vh { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; }
+#rp-video .rp-vh b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--rp-navy); }
+#rp-video .rp-vh button { font: inherit; border: 0; background: none; color: var(--rp-navy); cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+#rp-video .rp-vh button:focus-visible { outline: 2px solid var(--rp-navy); }
+.rp-vf { position: relative; aspect-ratio: 16 / 9; background: #0D1320; overflow: hidden; border-radius: 0; }
+#rp-modal .rp-vf { border-radius: 10px; }
+.rp-vf iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.rp-vf img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; opacity: .85; }
+.rp-vw { position: absolute; inset: auto 0 0 0; padding: 10px 14px; background: linear-gradient(transparent, rgba(13, 19, 32, .9)); color: #E7ECF5; font-size: 13px;
+  display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.rp-rec #rp-video { display: none !important; }
+.rp-who-flash { outline: 2px solid var(--rp-hi); outline-offset: 2px; }
+
+/* 좁은 화면 */
+#rp-narrow { display: none; }
+@media (max-width: 900px) {
+  #rp-narrow { display: grid; place-items: center; position: fixed; inset: 0; z-index: 9010; background: rgba(6, 9, 14, .85); padding: 16px; }
+  #rp-narrow > div { border-radius: 12px; padding: 20px; max-width: 360px; }
+  #rp-narrow p { color: var(--rp-muted); }
+  #rp-narrow .rp-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  #rp-narrow a.primary { font-size: 13px; font-weight: 700; color: #fff; background: var(--rp-navy); border-radius: 6px; padding: 7px 12px; text-decoration: none; }
+}
+
+/* 촬영 모드: 덮개·고리·말풍선·막대·패널·알림 숨김 */
+.rp-rec #rp-veil, .rp-rec #rp-ring, .rp-rec #rp-bubble, .rp-rec #rp-bar, .rp-rec #rp-toast, .rp-rec #rp-modal { display: none !important; }
+@media (prefers-reduced-motion: reduce) { #rp-ring.on { animation: none; } #rp-ring, #rp-toast { transition: none; } }
+.rp-rec .rp-who-flash { outline: none; }
+
+/* 누른 뒤 바뀐 곳 보여 주기 — 깜빡이지 않는 옅은 덮개 */
+#rp-ring.on.res { animation: none; box-shadow: 0 0 0 3px #8FB3FF, 0 0 0 9999px rgba(6, 9, 14, .38); }
+
+/* 예시 런북 고르기(업로드 패널 안, 콘솔 어두운 화면에 맞춤) */
+#rp-picker { margin: 12px 0; font: 13px/1.5 var(--rp-font); }
+#rp-picker .rp-pk-h { color: var(--muted, #93a0b2); margin-bottom: 8px; }
+#rp-picker .rp-pk-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#rp-picker .rp-pk { border: 1px solid var(--line-2, #34414f); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; background: var(--panel-2, #1b232d); }
+#rp-picker .rp-pk.off { opacity: .5; }
+#rp-picker .rp-pk b { font-size: 12.5px; color: var(--text, #e8ecf2); }
+#rp-picker .rp-pk pre { margin: 4px 0; white-space: pre-wrap; word-break: break-all; font: 11px/1.45 "JetBrains Mono", ui-monospace, monospace; color: var(--muted, #93a0b2); max-height: 64px; overflow: hidden; }
+#rp-picker .rp-pk-note { font-size: 12px; color: var(--faint, #8794a6); }
+#rp-picker #rp-pick { align-self: flex-start; font: inherit; font-weight: 700; background: var(--accent, #5bc8af); color: var(--accent-ink, #06231c); border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+
+#rp-panel .rp-guide { background: #F2F5FA; border-radius: 8px; padding: 10px 12px; margin: 8px 0 10px; }
+#rp-panel .rp-guide p { margin: 2px 0 8px; color: #26324A; }
+#rp-panel .rp-guide dl { margin: 2px 0 0; display: grid; gap: 2px 0; }
+#rp-panel .rp-guide dt { font-weight: 700; color: var(--rp-navy); margin-top: 6px; }
+#rp-panel .rp-guide dd { margin: 0; color: #33405A; }
+#rp-modal .rp-card:focus { outline: none; }

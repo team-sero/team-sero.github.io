@@ -1,0 +1,114 @@
+---
+// 콘솔 체험 · 휴대폰 화면(시안 Mobile 가운데). 폭 900px 미만에서 콘솔(console/)이 이리로 옮긴다.
+// 콘솔 대신 시나리오별 단계 목록 + 단계 영상(videos.json steps[<단계>], 비면 그 단계 캡처 · '영상 준비 중').
+// 단계 목록은 재생판 빌드(replay/build.py)가 만든 data/outline.json, 캡처는 captures/index.json 의 step 칸.
+// 주소: console-m/?step=B-4 (그 단계를 펼침) · console-m/?sc=B (시나리오만)
+import fs from "node:fs";
+import path from "node:path";
+import Base from "../../layouts/Base.astro";
+import Video from "../../components/Video.astro";
+import { u } from "../../lib/url";
+
+const read = (...ps: string[]) => {
+  for (const p of ps) { const f = path.resolve(process.cwd(), p); if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, "utf-8")); }
+  return null;
+};
+type Step = { id: string; title: string; say: string; back: string; sim: boolean };
+type Sc = { key: string; title: string; card: string; steps: Step[] };
+const outline: Sc[] = read("public/console/data/outline.json", "../replay/dist/data/outline.json") || [];
+const caps: any[] = read("public/captures/index.json", "../captures/index.json") || [];
+const cap = (id: string) => { const c = caps.find((x) => x.step === id); return c ? `captures/${c.file}` : undefined; };
+const first = (s: string) => s.split(/(?<=[.다요])\s/)[0];          // '뒤에서 일어나는 일' 한 줄
+---
+<Base title="콘솔 체험 · 단계 영상" description="S.E.R.O 콘솔 체험을 휴대폰에서 단계 영상으로 봅니다.">
+  <section class="wrap cm" data-console={u("console/")}>
+    <div class="cm-note">
+      휴대폰에서는 콘솔 대신 단계 영상으로 보여 드려요. 직접 눌러 보려면 컴퓨터에서 열어 주세요.
+      <button type="button" class="cm-copy">링크 복사</button>
+      <a class="cm-wide" href={u("console/")}>콘솔 체험 열기 →</a>
+      <span class="cm-live" role="status" aria-live="polite"></span>
+    </div>
+    <select id="cm-sc" aria-label="시나리오">
+      {outline.map((s) => <option value={s.key}>{s.key} · {s.title}</option>)}
+    </select>
+    {outline.map((s, k) => (
+      <div class="cm-list" data-sc={s.key} hidden={k !== 0}>
+        <p class="cm-lead">{s.card}</p>
+        {s.steps.map((st, j) => (
+          <details class="cm-step" id={`s-${st.id}`} data-step={st.id} open={j === 0}>
+            <summary><span class="mono">{st.id}</span><b>{st.title}</b><span class="cm-more" aria-hidden="true"></span></summary>
+            <div class="cm-body">
+              <Video step={st.id} fallback={cap(st.id)} />
+              {st.say && <p>{st.say}</p>}
+              {st.back && <p class="cm-back"><b>뒤에서</b> {first(st.back)}</p>}
+              {st.sim && <p class="cm-sim">시뮬레이터 데이터로 만든 화면이에요.</p>}
+            </div>
+          </details>
+        ))}
+      </div>
+    ))}
+  </section>
+</Base>
+
+<style>
+.cm{display:flex;flex-direction:column;gap:12px;padding-top:16px;padding-bottom:40px;max-width:720px}
+.cm-note{background:var(--chip);border-radius:10px;padding:12px;font-size:13px;line-height:1.6;color:var(--navy)}
+.cm-copy{font:inherit;font-weight:700;color:var(--navy);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cm-copy:focus-visible,.cm-step summary:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.cm-wide{display:none;font-weight:700;margin-left:8px}
+.cm-live{margin-left:6px;font-weight:700}
+@media (min-width:900px){ .cm-wide{display:inline} }
+#cm-sc{font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+.cm-list{display:flex;flex-direction:column;gap:12px}
+.cm-list[hidden]{display:none}
+.cm-lead{margin:0;font-size:13px;color:var(--muted)}
+.cm-step{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;scroll-margin-top:72px}
+.cm-step summary{display:flex;gap:10px;align-items:center;padding:12px;cursor:pointer;list-style:none}
+.cm-step summary::-webkit-details-marker{display:none}
+.cm-step summary .mono{font-size:12px;color:var(--muted)}
+.cm-step summary b{font-size:15px}
+.cm-more{margin-left:auto;color:var(--navy);font-size:13px;white-space:nowrap}
+.cm-more::after{content:"▶ 보기"}
+.cm-step[open] .cm-more::after{content:"접기 ▴"}
+.cm-body{display:flex;flex-direction:column;gap:0}
+.cm-body :global(.vid-frame){border-radius:0}
+.cm-body p{margin:0;padding:12px 12px 0;font-size:13px;line-height:1.6;color:#33405A}
+.cm-body p:last-child{padding-bottom:12px}
+.cm-back b{font-size:12px;color:var(--navy);margin-right:4px}
+.cm-sim{color:#7A5A00 !important}
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>(".cm")!;
+  const sel = document.getElementById("cm-sc") as HTMLSelectElement;
+  const lists = [...document.querySelectorAll<HTMLElement>(".cm-list")];
+  const live = root.querySelector<HTMLElement>(".cm-live")!;
+  function show(key: string, stepId?: string) {
+    if (!lists.some((l) => l.dataset.sc === key)) key = lists[0]?.dataset.sc || "A";
+    sel.value = key;
+    for (const l of lists) l.hidden = l.dataset.sc !== key;
+    if (stepId) {
+      const d = document.getElementById(`s-${stepId}`) as HTMLDetailsElement | null;
+      if (d) {
+        d.parentElement!.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((x) => (x.open = false));
+        d.open = true; requestAnimationFrame(() => d.scrollIntoView({ block: "start" })); }
+    }
+  }
+  const q = new URLSearchParams(location.search);
+  const st = (q.get("step") || "").toUpperCase();
+  show(q.get("sc")?.toUpperCase() || st.split("-")[0] || "A", st.includes("-") ? st : undefined);
+  sel.addEventListener("change", () => {
+    show(sel.value);
+    history.replaceState(null, "", `${location.pathname}?sc=${sel.value}`);
+  });
+  // 링크 복사: 컴퓨터에서 열면 콘솔 체험이 이 시나리오(펼친 단계)로 바로 열리는 주소
+  root.querySelector(".cm-copy")!.addEventListener("click", async () => {
+    const list = lists.find((l) => !l.hidden);
+    const open = list?.querySelector<HTMLElement>("details[open]") || list?.querySelector<HTMLElement>("details");
+    const url = new URL(root.dataset.console!, location.href);
+    if (open?.dataset.step) url.searchParams.set("step", open.dataset.step);
+    try { await navigator.clipboard.writeText(url.href); live.textContent = "복사했어요"; }
+    catch { live.textContent = url.href; }
+    setTimeout(() => (live.textContent = ""), 4000);
+  });
+</script>

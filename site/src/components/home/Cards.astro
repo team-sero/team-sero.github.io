@@ -1,0 +1,34 @@
+---
+import { u } from "../../lib/url";
+const cards = [
+  { img: "figures/card-incident.png", alt: "인시던트 상세 화면", t: "인시던트", d: "조사 과정을 실시간으로 보고, 근거를 확인하고, 조치를 승인합니다.", step: "A-1", g: "inc" },
+  { img: "figures/card-knowledge.png", alt: "런북을 스킬로 바꾸는 화면", t: "지식 · 표준", d: "사람이 쓴 런북을 스킬로 바꾸고, 지식 그래프와 팀 플레이북을 관리합니다.", step: "B-1", g: "kn" },
+  { img: "figures/card-agent.png", alt: "에이전트 관리 화면", t: "에이전트 관리", d: "변경을 과거 사건으로 재시험하고, 품질과 자율 수준을 조정합니다.", step: "D-1", g: "ag" },
+];
+---
+<section class="cards wrap" aria-labelledby="cards-h">
+  <h2 id="cards-h">콘솔에서 하는 일</h2>
+  <ul class="cd-grid">
+    {cards.map((c) => (
+      <li class="cd">
+        <img src={u(c.img)} alt={c.alt} width="1600" height="1000" loading="lazy" />
+        <h3><a href={u(`features/#${c.g}`)}>{c.t}</a></h3>
+        <p>{c.d}</p>
+        <a class="cd-try" href={u(`console/?step=${c.step}`)}>직접 해 보기 →</a>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+.cards{padding-top:72px;padding-bottom:72px;display:flex;flex-direction:column;gap:28px}
+h2{margin:0;font-size:30px;font-weight:900}
+.cd-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cd{display:flex;flex-direction:column;gap:12px}
+.cd img{width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--slot);border:1px solid var(--line);border-radius:8px;display:block}
+h3{margin:0;font-size:18px;font-weight:700}
+h3 a{color:var(--ink);text-decoration:none} h3 a:hover{color:var(--navy)}
+.cd p{word-break:keep-all;margin:0;font-size:14px;line-height:1.6;color:var(--muted)}
+.cd-try{font-size:14px;font-weight:500}
+@media (max-width:900px){ .cd-grid{grid-template-columns:1fr} }
+@media (max-width:720px){ .cards{padding-top:40px;padding-bottom:40px;gap:20px} h2{font-size:24px} }
+</style>

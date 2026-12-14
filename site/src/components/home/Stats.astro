@@ -1,0 +1,43 @@
+---
+import { u } from "../../lib/url";
+// 최종 포스터 표 1 최종 구성(단일 + Skill + 맥락 관리, 28건). 12-14 사용자 결정: 73% · 17초 사용.
+// 주의: 73% 는 x/28 로 나오지 않는 값이고 8차 원자료(블로그 06 표)에는 이 행이 없음 — 김성언 님 원자료 확인 대기.
+const stats = [
+  { v: "73%", l: "원인 정답률", m: "원인 정답률", hi: true },
+  { v: "54%", l: "조치 정답률", m: "조치 정답률" },
+  { v: "10.9K", l: "실행당 토큰", m: "실행당 토큰" },
+  { v: "17초", l: "조사 시간", m: "조사 시간" },
+];
+---
+<section class="stats wrap" aria-label="핵심 수치">
+  <dl class="st-grid">
+    {stats.map((s) => (
+      <div class="st">
+        <dt><span class="st-l">{s.l}</span><span class="st-m">{s.m}</span></dt>
+        <dd class:list={["st-v mono", { hi: s.hi }]}>{s.v}</dd>
+      </div>
+    ))}
+  </dl>
+  <p class="st-note">장애 칸 14개 × 2번(28건), 단일 + Skill + 맥락 관리. <a href={u("docs/#results")}>어떻게 쟀나 · 문서 › 결과</a></p>
+</section>
+<style>
+.stats{padding-top:24px;padding-bottom:72px}
+.st-grid{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px}
+.st{padding:24px;border-right:1px solid var(--line);display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.st:last-child{border-right:0}
+.st-v{margin:0;font-size:40px;font-weight:500;line-height:1.5}
+.st-v.hi{color:var(--navy)}
+.st dt{font-size:14px;color:var(--muted)}
+.st-m{display:none}
+.st-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+@media (max-width:720px){
+  .stats{padding-top:8px;padding-bottom:40px}
+  .st-grid{grid-template-columns:1fr 1fr}
+  .st{padding:14px}
+  .st:nth-child(2){border-right:0}
+  .st:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .st-v{font-size:26px}
+  .st dt{font-size:12px}
+  .st-l{display:none} .st-m{display:inline}
+}
+</style>

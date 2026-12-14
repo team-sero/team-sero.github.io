@@ -1,0 +1,487 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>S.E.R.O 런북·KG 구조</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 한 열 문서. 에픽(C·F)마다 흐름도 → 구조도 → 카드 대응표 순서 */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #1b2129;
+  --muted: #5b6573;
+  --line: #d9dee5;
+  --accent: #2f5fd0;
+  --accent-soft: #e6edfb;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161c; --surface: #1a1f27; --fg: #e4e8ee; --muted: #9aa4b2;
+    --line: #2c333d; --accent: #7fa3f5; --accent-soft: #1f2a40; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161c; --surface: #1a1f27; --fg: #e4e8ee; --muted: #9aa4b2;
+  --line: #2c333d; --accent: #7fa3f5; --accent-soft: #1f2a40; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  font-size: 15px; line-height: 1.6; padding-inline: 16px; padding-block: 32px 64px;
+}
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: 28px; line-height: 1.25; margin: 0; text-wrap: balance; }
+h2 { font-size: 22px; margin: 0; text-wrap: balance; }
+h3 { font-size: 16px; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+nav { display: flex; flex-wrap: wrap; gap: 8px; }
+nav a {
+  font-family: var(--font-mono); font-size: 13px; color: var(--accent); text-decoration: none;
+  border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; background: var(--surface);
+}
+nav a:hover, nav a:focus-visible { border-color: var(--accent); outline: none; }
+section.epic { display: flex; flex-direction: column; gap: 20px; }
+.epic-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.tag { font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); border-radius: 4px; padding: 2px 8px; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.diagram {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 16px; overflow-x: auto;
+}
+.diagram pre.mermaid { margin: 0; min-width: 720px; font-family: var(--font-body); }
+figcaption { font-size: 13px; color: var(--muted); max-width: 80ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.legend code, td code { font-family: var(--font-mono); font-size: 12.5px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 13.5px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 500; color: var(--muted); font-size: 12.5px; }
+tr:last-child td { border-bottom: none; }
+td:first-child { font-family: var(--font-mono); white-space: nowrap; color: var(--accent); }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">team-sero · Project 4 · 조윤재 배정 카드</span>
+    <h1>C 런북·스킬과 F 지식그래프의 흐름과 구조</h1>
+    <p class="lede">2026-10-04에 갱신한 카드 본문 기준입니다. 흐름도는 작업이 어떤 순서와 분기로 진행되는지, 구조도는 어떤 컴포넌트가 어떤 데이터를 주고받는지 보여줍니다. 점선 상자는 다른 에픽이나 외부 시스템입니다.</p>
+    <nav aria-label="바로가기">
+      <a href="#c-flow">C 흐름도</a>
+      <a href="#c-comp">C 구조도</a>
+      <a href="#f-flow">F 흐름도</a>
+      <a href="#f-comp">F 구조도</a>
+    </nav>
+  </header>
+
+  <!-- ===================== C ===================== -->
+  <section class="epic" id="c">
+    <div class="epic-head"><span class="tag">C</span><h2>런북·스킬</h2></div>
+
+    <figure id="c-flow">
+      <h3>흐름도: 런북 작성에서 활성 스킬까지</h3>
+      <div class="diagram"><pre class="mermaid">
+flowchart TD
+  classDef ext stroke-dasharray: 5 4
+  classDef gate stroke-width:2px
+
+  seed["공개 런북 시드<br/>kube-prometheus · OTel Demo"]:::ext
+  rec["사건 기록 · 제공 문서<br/>B-12"]:::ext
+
+  seed --> write["C-1~C-4 사람이 런북 작성<br/>확인 순서 · 원인별 분기 · 조치 · 복구 확인"]
+  rec --> gen["C-8 런북 초안 생성<br/>절마다 출처, 근거 없는 절은 미확인"]
+
+  write --> lint{"C-6 런북 스키마·lint 통과?"}:::gate
+  gen --> lint
+  lint -- "아니오" --> fixrb["런북 수정"] --> lint
+  lint -- "예" --> reg["C-5 등록 · Git PR<br/>수정 사유·근거 필수"]
+
+  reg --> conv["C-7 변환<br/>결정적 파서 + LLM 추출"]
+  conv --> kb["지식 항목<br/>프로파일 · 불변식 · 장애 패턴"]
+  conv --> draft["스킬 초안<br/>skill.yaml · SKILL.md · review_items"]
+  kb --> fkb["지식베이스 / F-1"]:::ext
+
+  draft --> sv{"C-6 스킬 스키마 검증"}:::gate
+  sv -- "실패" --> review["검토 항목<br/>미등록 도구 · 불명확한 조건"]
+  sv -- "통과" --> cons{"C-10 일관성 검사<br/>확인·분기·조치·verify·from"}:::gate
+  cons -- "불일치" --> review
+  review --> fixsk["사람이 스킬 수정"] --> sv
+
+  cons -- "일치" --> st_d["C-9 draft"]
+  st_d --> grade{"버전 등급"}
+  grade -- "MAJOR" --> rv1["리드급 검토 + replay"]
+  grade -- "MINOR" --> rv2["담당자 검토 + replay"]
+  grade -- "PATCH" --> rv3["간단 검토 + 스키마 검증"]
+  rv1 --> st_r["reviewed"]
+  rv2 --> st_r
+  rv3 --> st_r
+  st_r --> st_a["active<br/>스킬·프로파일마다 1개"]
+  st_a --> api["활성 버전 조회 API"]
+  api --> run["D-2 선택 · D-3 실행"]:::ext
+  st_a -. "새 버전 활성화" .-> st_x["deprecated"]
+
+  reg -. "원천 런북 변경" .-> stale["연결 스킬에<br/>원천 변경됨 표시"]
+  stale -.-> cons
+      </pre></div>
+      <figcaption>모든 런북은 C-6 검사를 거쳐 C-5로 등록되고 C-7 변환을 탑니다. C-8이 만든 초안도 같은 경로를 거치므로 검토 전에는 실행되지 않습니다. 실행기는 C-9 활성 버전 API만 봅니다.</figcaption>
+    </figure>
+
+    <figure id="c-comp">
+      <h3>구조도: C 에픽 컴포넌트</h3>
+      <div class="diagram"><pre class="mermaid">
+flowchart LR
+  classDef ext stroke-dasharray: 5 4
+
+  subgraph C6["C-6 형식·검증"]
+    rbs["runbook.schema.json"]
+    sks["skill.schema.json"]
+    val["validate.py<br/>구조 검증 · 골드패스 lint"]
+    voc["Signal 어휘집 v0"]
+  end
+
+  subgraph STORE["저장소 · Git"]
+    rbrepo[("runbooks/*.md")]
+    skrepo[("skills/{skill-id}/<br/>SKILL.md · skill.yaml · references")]
+  end
+
+  subgraph C5["C-5 런북 관리"]
+    rbapi["런북 관리 API<br/>등록 · 조건 조회 · 수정 · 이력"]
+  end
+
+  subgraph C7["C-7 변환기"]
+    parser["결정적 파서<br/>frontmatter · 절"]
+    llmx["LLM 추출기<br/>분기 조건 · 도구 매핑"]
+  end
+
+  subgraph C8["C-8 런북 생성기"]
+    picker["근거 선택기"]
+    drafter["초안 생성기"]
+  end
+
+  subgraph C9["C-9 버전 관리"]
+    fsm["상태 전이<br/>draft → reviewed → active → deprecated"]
+    grader["버전 등급 판정기"]
+    active["활성 버전 조회 API"]
+    rlog[("검토 기록")]
+  end
+
+  subgraph C10["C-10 일관성 검사기"]
+    checker["런북 ↔ 스킬 비교<br/>from 앵커 매칭"]
+  end
+
+  tools["D-8 도구 레지스트리"]:::ext
+  llm["D-9 LLM 연결"]:::ext
+  b12["B-12 사건 기록"]:::ext
+  kg["F-1 지식그래프"]:::ext
+  exec["D-2 · D-3 실행기"]:::ext
+
+  rbapi --> val
+  rbapi --> rbrepo
+  rbrepo --> parser
+  parser --> llmx
+  tools --> llmx
+  llm --> llmx
+  llmx --> sks
+  llmx --> skrepo
+  skrepo --> checker
+  rbrepo --> checker
+  checker --> rlog
+  skrepo --> fsm
+  grader --> fsm
+  fsm --> active
+  fsm --> rlog
+  active --> exec
+  b12 --> picker
+  kg --> picker
+  picker --> drafter
+  llm --> drafter
+  drafter --> rbapi
+  rbs --> val
+  sks --> val
+  voc -.-> exec
+  skrepo --> kg
+      </pre></div>
+      <figcaption>런북과 스킬의 원본은 Git입니다. C-5와 C-9 API는 Git 위의 얇은 계층입니다. 스키마와 Signal 어휘집(C-6)은 C·D·F가 함께 쓰는 공통 계약입니다.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>카드</th><th>도식에서의 역할</th><th>주요 산출물</th></tr></thead>
+        <tbody>
+          <tr><td>C-1~C-4</td><td>알럿 4종의 사람용 런북 작성</td><td>런북 4개, C-1 재현 검토표</td></tr>
+          <tr><td>C-5</td><td>런북 등록·조회·수정 API, 수정 이력과 diff</td><td>런북 관리 API</td></tr>
+          <tr><td>C-6</td><td>런북·스킬 스키마, 검증기, Signal 어휘집</td><td><code>schemas/</code>, <code>tools/validate.py</code>, <code>examples/</code></td></tr>
+          <tr><td>C-7</td><td>런북을 스킬 초안과 지식 항목으로 분리 변환</td><td><code>skill.yaml</code>, <code>SKILL.md</code>, <code>review_items.json</code></td></tr>
+          <tr><td>C-8</td><td>근거 기반 런북 초안 생성, C-7 경로로 합류</td><td>근거가 포함된 런북 초안</td></tr>
+          <tr><td>C-9</td><td>상태·버전 등급·검토 기록, 활성 버전 제공</td><td>활성 버전 조회 API, 검토 기록</td></tr>
+          <tr><td>C-10</td><td>런북과 스킬의 누락·불일치·환각 후보 검출</td><td>검사 보고서</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== F ===================== -->
+  <section class="epic" id="f">
+    <div class="epic-head"><span class="tag">F</span><h2>KG·지식 개선</h2></div>
+
+    <figure id="f-flow">
+      <h3>흐름도: 지식 활용과 개선 루프</h3>
+      <div class="diagram"><pre class="mermaid">
+flowchart TD
+  classDef ext stroke-dasharray: 5 4
+  classDef gate stroke-width:2px
+
+  src_git["Git<br/>런북 · 스킬"]:::ext
+  src_b12["B-12<br/>사건 · 실행 기록"]:::ext
+  src_k8s["K8s · ArgoCD API<br/>자원 · 리비전"]:::ext
+  src_git --> load["F-1 결정론적 적재"]
+  src_b12 --> load
+  src_k8s --> load
+  load --> kg[("운영 KG<br/>자원 · 절차 · 경험 3개 층<br/>다시 만들 수 있는 파생물")]
+
+  inc["새 사건"]:::ext --> d23["D-2 선택 · D-3 조사"]:::ext
+  kg --> f2["F-2 사례 탐색<br/>1단계 피처 매칭<br/>2단계 임베딩 + BM25"]
+  f2 -- "과거 원인은 inferred 가설" --> d23
+  kg --> f3["F-3 관계 조회<br/>선행 · 대체 · 다음 조사 후보"]
+  f3 --> d23
+
+  b4["B-4 배포·설정 이력"]:::ext --> f4{"F-4 지식 상태 판정"}:::gate
+  kg --> f4
+  f4 -- "참조 소실" --> broken["broken<br/>해당 스킬 실행 차단"]
+  f4 -- "리비전 변경 · 결과 모순" --> nr["needs_review<br/>경고와 함께 실행"]
+  broken --> queue["통합 검토 큐"]
+  nr --> queue
+
+  d23 --> out["대응 결과<br/>D-3 이벤트 · E 승인/수정 · E-9 검증 · A-8 정답"]
+  out --> f5{"F-5 규칙 엔진<br/>유형 분류"}:::gate
+  f5 -- "knowledge_gap" --> f4
+  f5 -- "execution_noise" --> infra["D-8 · 인프라로 전달"]:::ext
+  f5 -- "missing_check · wrong_branch<br/>failed_action · unnecessary_query" --> group["스킬·위치·유형별 묶기<br/>근거 수준 판정"]
+
+  group --> f6["F-6 수정 연산 생성<br/>런북 절 + 스킬 동시 적용"]
+  f6 --> minc{"최소 수정 검증<br/>+ C-10 일치?"}:::gate
+  minc -- "아니오" --> back6["검토 항목으로 반환"]
+  minc -- "예" --> pr["draft PR 저장<br/>활성 버전 유지"]
+
+  pr --> f7{"F-7 PR 리뷰"}:::gate
+  queue --> f7
+  f7 -- "request_changes" --> f6
+  f7 -- "reject" --> endr["종료 · 사유 코드 기록"]
+  f7 -- "approve" --> g8["G-8 재시험<br/>기록 재생 · 실환경 재현"]:::ext
+
+  g8 --> f8{"F-8 통과 기준 5종<br/>개선 · 퇴행 0 · 미확인 없음<br/>불변식 · 비용"}:::gate
+  f8 -- "불통과" --> keep["기존 활성 버전 유지"]
+  f8 -- "통과" --> sw["활성 포인터 전환<br/>샌드박스 → 운영"]
+  sw --> obs{"관찰 기간 퇴행?"}
+  obs -- "예" --> rb["이전 버전 자동 복원 + 알림"]
+  obs -- "아니오" --> done["적용 확정"]
+  sw -.-> src_git
+      </pre></div>
+      <figcaption>F는 두 갈래로 돕니다. 위쪽은 조사 중에 KG를 읽는 경로이고, 아래쪽은 대응 결과로 스킬을 고치는 경로입니다. 고친 스킬은 PR 리뷰와 재시험을 통과해야만 활성 버전이 되고, 그 결과가 다시 Git에 반영되어 KG로 적재됩니다.</figcaption>
+    </figure>
+
+    <figure id="f-comp">
+      <h3>구조도: F 에픽 컴포넌트</h3>
+      <div class="diagram"><pre class="mermaid">
+flowchart LR
+  classDef ext stroke-dasharray: 5 4
+
+  git["Git 런북·스킬"]:::ext
+  b12["B-12 사건 기록"]:::ext
+  k8s["K8s · ArgoCD API"]:::ext
+  obsv["Prometheus · Loki · flagd"]:::ext
+  b4["B-4 이력"]:::ext
+  d8["D-8 도구 레지스트리"]:::ext
+  d23["D-2 · D-3"]:::ext
+  e["E-1 승인 · E-9 검증"]:::ext
+  c9["C-9 활성 버전 API"]:::ext
+  c10["C-10 검사기"]:::ext
+  g8["G-8 재시험"]:::ext
+
+  subgraph F1["F-1 지식그래프"]
+    ld["적재기 3종<br/>Git · 사건 · 자원"]
+    tbl[("노드·엣지 테이블<br/>source · valid_from/to · version · status")]
+    q["기준 질의 API"]
+    regen["전체 재생성 스크립트"]
+  end
+
+  subgraph F2["F-2 사례 탐색"]
+    feat["피처 점수기 7종"]
+    idx[("임베딩 + BM25 인덱스")]
+    cut["시점 기준 차단"]
+  end
+
+  subgraph F3["F-3 스킬 관계"]
+    rel["관계 조회 API"]
+    relchk["관계 검사기<br/>참조 · 순환 · 부적합"]
+  end
+
+  subgraph F4["F-4 지식 관리"]
+    refx["참조 추출·검증기"]
+    wt["가중치 계산기<br/>최근성 × 중요도"]
+    rq[("통합 검토 큐")]
+  end
+
+  subgraph F5["F-5 개선점 추출"]
+    rules["규칙 엔진"]
+    grp["묶기 · 근거 수준"]
+  end
+
+  subgraph F6["F-6 개선안 생성"]
+    ops["수정 연산 적용기"]
+    minv["최소 수정 검증기"]
+  end
+
+  subgraph F7["F-7 검토"]
+    bot["PR 봇"]
+    rvlog[("검토 기록")]
+    view["조회용 웹 화면"]
+  end
+
+  subgraph F8["F-8 적용"]
+    judge["통과 판정기"]
+    ptr["활성 포인터 전환·복원"]
+    alog[("적용·복원 이력")]
+  end
+
+  git --> ld
+  b12 --> ld
+  k8s --> ld
+  ld --> tbl
+  regen --> tbl
+  tbl --> q
+  q --> feat
+  b12 --> idx
+  feat --> cut
+  idx --> cut
+  cut --> d23
+  tbl --> rel
+  relchk --> rel
+  c9 --> relchk
+  rel --> d23
+  tbl --> refx
+  obsv --> refx
+  d8 --> refx
+  b4 --> refx
+  refx --> rq
+  wt --> feat
+  b12 --> rules
+  e --> rules
+  rules --> grp
+  rules -- "knowledge_gap" --> rq
+  grp --> ops
+  ops --> minv
+  minv --> c10
+  minv --> bot
+  bot --> rvlog
+  rq --> view
+  rvlog --> view
+  rvlog --> g8
+  g8 --> judge
+  judge --> ptr
+  ptr --> alog
+  ptr --> c9
+  ptr --> git
+      </pre></div>
+      <figcaption>저장소는 MVP 기준 관계형 노드·엣지 테이블입니다. 질의가 복잡해지면 그래프 DB로 옮깁니다. LLM은 F-5 요약과 F-6 연산 초안에만 쓰고, KG의 노드와 관계는 적재기만 만듭니다.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>카드</th><th>도식에서의 역할</th><th>주요 산출물</th></tr></thead>
+        <tbody>
+          <tr><td>F-1</td><td>3개 원본에서 KG 적재, 관계 공통 속성, 기준 질의 4개</td><td>그래프 모델, 저장·조회 코드</td></tr>
+          <tr><td>F-2</td><td>단계형 사례 탐색, 과거 원인을 가설로 고정</td><td>자원·사례 탐색 기능</td></tr>
+          <tr><td>F-3</td><td>관계 5종 조회와 순환·부적합 검사</td><td>관계 명세, 조회 기능, 검사기</td></tr>
+          <tr><td>F-4</td><td>broken·needs_review 판정, 지식 가중치, 검토 큐</td><td>지식 검토·갱신 기능, 이력</td></tr>
+          <tr><td>F-5</td><td>대응 결과를 개선 유형 6종으로 분류하고 근거 연결</td><td>개선 항목 목록</td></tr>
+          <tr><td>F-6</td><td>수정 연산으로 런북·스킬을 함께 고친 draft PR 생성</td><td>개선 초안, 비교 결과</td></tr>
+          <tr><td>F-7</td><td>PR 리뷰 결정 4종, 승인 바인딩, 통합 검토 큐</td><td>검토 기록</td></tr>
+          <tr><td>F-8</td><td>재시험 판정, 활성 포인터 전환, 퇴행 시 자동 복원</td><td>적용·복원 이력</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!--claude-mermaid-runtime-begin:3477-->
+<style>.mermaid-diagram{margin-block:4px}.mermaid-diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>(function(){
+var CFG={"palettes":{"light":{"surface":"#f4efe4","text":"#42392e","line":"#8a7f6d","border":"#7a6c52","bg":"#fffdf8"},"dark":{"surface":"#262b34","text":"#f2f3f5","line":"#a8adb8","border":"#9aa4b8","bg":"#1f232b"}}};
+if(typeof mermaid==='undefined')return;
+var pres=Array.prototype.slice.call(document.querySelectorAll('pre.mermaid')).filter(function(p){if(p.hasAttribute('data-claude-mermaid-claimed'))return false;p.setAttribute('data-claude-mermaid-claimed','1');return true;});
+if(!pres.length)return;
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+var root=document.documentElement;
+var items=pres.map(function(pre){
+var mount=document.createElement('div');mount.className='mermaid-diagram';
+return {pre:pre,mount:mount,src:pre.textContent||''};
+});
+var seq=0;
+var renderGen=0;
+var lastKey='';
+function pageBg(fallback){
+var els=[document.body,document.documentElement];
+for(var i=0;i<els.length;i++){
+var c=els[i]&&getComputedStyle(els[i]).backgroundColor;
+if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;
+}
+return fallback;
+}
+function render(){
+var theme=root.getAttribute('data-theme');
+var dark=theme==='dark'||(!!(mq&&mq.matches)&&theme!=='light');
+var pal=dark?CFG.palettes.dark:CFG.palettes.light;
+var bg=pageBg(pal.bg);
+var key=(dark?'d':'l')+'|'+bg;
+if(key===lastKey)return;
+lastKey=key;
+var gen=++renderGen;
+var font=getComputedStyle(document.body).fontFamily||'sans-serif';
+var nat={useMaxWidth:false};
+mermaid.initialize({
+startOnLoad:false,securityLevel:'strict',theme:'base',
+flowchart:nat,sequence:nat,er:nat,state:nat,class:nat,pie:nat,
+gantt:nat,journey:nat,timeline:nat,gitGraph:nat,mindmap:nat,xyChart:nat,
+quadrantChart:nat,sankey:nat,c4:nat,requirement:nat,block:nat,
+packet:nat,kanban:nat,architecture:nat,radar:nat,
+themeVariables:{background:bg,mainBkg:pal.surface,primaryColor:pal.surface,
+primaryTextColor:pal.text,lineColor:pal.line,primaryBorderColor:pal.border,
+nodeBorder:pal.border,clusterBorder:pal.border,edgeLabelBackground:bg,
+clusterBkg:'rgba(127,127,127,0.07)',titleColor:pal.text,
+darkMode:dark,rowOdd:bg,rowEven:'rgba(127,127,127,0.07)',
+attributeBackgroundColorOdd:bg,attributeBackgroundColorEven:'rgba(127,127,127,0.07)',
+fontSize:'16px',fontFamily:font},
+themeCSS:'.node rect, .node circle, .node polygon, .node path, .cluster rect { stroke-width: 2px; }'
+});
+items.forEach(function(it){
+var id='claude-mermaid-'+seq++;
+mermaid.render(id,it.src).then(function(r){
+if(gen!==renderGen)return;
+var prev=it.pre.previousElementSibling;
+if(prev&&prev.className==='mermaid-diagram'&&prev!==it.mount)return;
+it.mount.innerHTML=r.svg;
+if(!it.mount.parentNode)it.pre.parentNode.insertBefore(it.mount,it.pre);
+it.pre.style.display='none';
+},function(){
+var scratch=document.getElementById(id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+scratch=document.getElementById('d'+id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+if(gen!==renderGen)return;
+if(it.mount.parentNode)it.mount.parentNode.removeChild(it.mount);
+it.pre.style.display='';
+});
+});
+}
+render();
+if(mq&&mq.addEventListener)mq.addEventListener('change',render);
+if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
+})();</script>
+<!--claude-mermaid-runtime-end-->
+
+</body></html>

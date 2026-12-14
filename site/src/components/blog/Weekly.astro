@@ -1,0 +1,114 @@
+---
+// 주간 기록 — 시안 Devlog-A '주간 기록' 탭. 데이터: src/data/weekly.json (scripts/build_blog_data.py)
+import weekly from "../../data/weekly.json";
+import { u } from "../../lib/url";
+const W: any[] = [...(weekly as any).weeks].reverse(); // 최근 주부터
+const KIND: Record<string, [string, string]> = {
+  decision: ["결정", "#C2410C"], exp: ["실험", "#0F8A5F"], pr: ["PR", "#475569"], journal: ["일지", "#1F6FD1"], doc: ["문서", "#6B4FA0"],
+};
+const ORDER = ["decision", "exp", "pr", "journal", "doc"];
+const counts = (c: Record<string, number>) => ORDER.filter((k) => c[k]).map((k) => `${KIND[k][0]} ${c[k]}`).join(" · ");
+const mapHref = (id: string) => u(`blog/?tab=map&node=${encodeURIComponent(id)}`);
+const total = W.reduce((s, w) => s + w.items.length, 0);
+---
+<div class="wk" id="weekly">
+  <div class="wk-bar">
+    <input type="search" id="wk-q" placeholder="주간 기록 검색" aria-label="주간 기록 검색" />
+    <span id="wk-info">기록이 있는 주만 보여 줍니다 · 주를 누르면 펼침 · {W.length}주 {total}건</span>
+  </div>
+  <div class="wk-list">
+    {W.map((w, i) => (
+      <details class="wk-w" id={`w-${w.week}`} data-week={w.week} open={i === 0}>
+        <summary>
+          <b>{w.label}</b>
+          <span class="wk-c">{counts(w.counts)}</span>
+          {w.authors.length > 0 && <span class="wk-a">{w.authors.join(" · ")}</span>}
+          <span class="wk-t" aria-hidden="true"></span>
+        </summary>
+        <ul>
+          {w.items.map((it: any) => (
+            <li data-k={it.kind}>
+              <span class="wk-k" style={`color:${KIND[it.kind][1]}`}>{KIND[it.kind][0]}</span>
+              <span class="wk-d mono">{it.date.slice(5)}{it.time && ` ${it.time}`}</span>
+              <span class="wk-x">
+                <span class="wk-title">{it.title}{it.pr && <span class="muted"> · {it.pr}</span>}</span>
+                {it.text && it.text !== it.title && <span class="wk-sub">{it.text}</span>}
+                {it.by && <span class="wk-by">{it.by}</span>}
+              </span>
+              <a href={mapHref(it.node)}>흐름 지도에서 보기</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
+  <p class="wk-empty" id="wk-empty" hidden>찾는 기록이 없습니다.</p>
+  <p class="wk-note">일지(sero-pm journal, 일자별 항목)와 같은 주의 결정·계획 변경, 실험, main 에 병합된 PR, devlog·문서를 월요일 시작 주로 묶었습니다. 토큰·접속 정보·IP 같은 값은 가렸습니다.</p>
+</div>
+<style>
+.wk-bar{display:flex;gap:12px;align-items:center;margin-bottom:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.wk-bar input{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;width:240px;max-width:100%}
+.wk-list{display:flex;flex-direction:column;gap:10px}
+.wk-w{background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 18px}
+.wk-w summary{cursor:pointer;display:flex;align-items:center;gap:6px 14px;padding:14px 0;list-style:none;flex-wrap:wrap}
+.wk-w summary::-webkit-details-marker{display:none}
+.wk-w summary b{font-size:16px}
+.wk-c{font-size:13px;color:var(--muted)}
+.wk-a{font-size:12px;color:var(--muted)}
+.wk-t{margin-left:auto;color:var(--navy);font-size:14px}
+.wk-t::after{content:"펼치기 ▾"} .wk-w[open] .wk-t::after{content:"접기 ▴"}
+.wk-w ul{list-style:none;margin:0 0 10px;padding:0}
+.wk-w li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid #EEF2F8;font-size:14px}
+.wk-k{flex:0 0 32px;font-size:12px;font-weight:700;padding-top:2px}
+.wk-d{flex:0 0 74px;font-size:12px;color:var(--muted);padding-top:2px}
+.wk-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wk-title{word-break:break-word}
+.wk-sub{font-size:13px;color:var(--muted);line-height:1.5;word-break:break-word}
+.wk-by{font-size:12px;color:#8A94A8}
+.wk-w li a{flex:0 0 auto;font-size:12px;padding-top:3px;white-space:nowrap}
+.wk-w li.hide{display:none}
+.wk-empty{color:var(--muted);font-size:14px}
+.wk-note{margin:12px 0 0;font-size:12px;color:var(--muted)}
+mark{background:#FFF0B3;color:inherit;padding:0}
+@media (max-width:720px){
+  .wk-w{padding:0 14px}
+  .wk-w li{flex-wrap:wrap;gap:4px 10px}
+  .wk-d{flex-basis:auto}
+  .wk-x{flex-basis:100%}
+  .wk-w li a{padding-top:0}
+}
+</style>
+<script>
+  const box = document.getElementById("weekly");
+  if (box) {
+    const q = document.getElementById("wk-q") as HTMLInputElement;
+    const weeks = [...box.querySelectorAll<HTMLDetailsElement>(".wk-w")];
+    const empty = document.getElementById("wk-empty")!;
+    const initial = new Map(weeks.map((w) => [w, w.open]));
+    let t: any;
+    q.addEventListener("input", () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const s = q.value.trim().toLowerCase();
+        let any = false;
+        weeks.forEach((w) => {
+          let hit = 0;
+          w.querySelectorAll<HTMLLIElement>("li").forEach((li) => {
+            const ok = !s || (li.textContent || "").toLowerCase().includes(s);
+            li.classList.toggle("hide", !ok);
+            if (ok) hit++;
+          });
+          w.hidden = !!s && hit === 0;
+          w.open = s ? hit > 0 : !!initial.get(w);
+          if (!w.hidden) any = true;
+        });
+        empty.hidden = any;
+      }, 120);
+    });
+    const want = new URL(location.href).searchParams.get("week");
+    if (want) {
+      const w = document.getElementById(`w-${want}`) as HTMLDetailsElement | null;
+      if (w) { w.open = true; document.addEventListener("blog:tab", (e: any) => { if (e.detail === "weeks") w.scrollIntoView({ block: "start" }); }); }
+    }
+  }
+</script>

@@ -1,0 +1,54 @@
+---
+// 문서 › 결과. 기술 문서 · 산출물 · 팀 지식은 docs/<분류>/<하위 분류>/ 페이지로 나뉜다.
+import Base from "../../layouts/Base.astro";
+import DocsHead from "../../components/docs/DocsHead.astro";
+import Results from "../../components/docs/Results.astro";
+import { DOC_TABS, RESULT_ANCHORS } from "../../lib/docnav";
+import { u } from "../../lib/url";
+// 예전 주소(#tech?group=…)를 새 페이지로 보내기 위한 표
+const legacy = Object.fromEntries(DOC_TABS.map((t) => [t.key, { field: t.field, subs: Object.fromEntries(t.subs.map((x) => [x.value, x.slug])) }]));
+---
+<Base title="결과 · 문서" active="docs" description="최종 수치 · 조사 구성 비교 · 실험 카드 · 스킬 캐시 계산기 · 원자료">
+  <div class="docs-page">
+    <DocsHead tab="results" />
+    <div class="wrap body">
+      <aside class="side" aria-label="결과 차례">
+        <nav class="toc" aria-label="이 페이지에서">
+          <div class="fh">이 페이지에서</div>
+          {RESULT_ANCHORS.map(([l, a]) => <a href={`#${a}`}>{l}</a>)}
+        </nav>
+      </aside>
+      <main class="main" id="main-content"><Results /></main>
+    </div>
+  </div>
+  <script type="application/json" id="legacy" set:html={JSON.stringify({ map: legacy, base: u("/") })} />
+</Base>
+
+<script>
+  const { map, base } = JSON.parse(document.getElementById("legacy")!.textContent!);
+  const h = decodeURIComponent(location.hash.slice(1));
+  const [t, qs] = h.split("?");
+  if (map[t]) {
+    const p = new URLSearchParams(qs || "");
+    const m = map[t];
+    const slug = m.subs[p.get(m.field) || ""];
+    if (slug) p.delete(m.field);
+    const rest = p.toString();
+    location.replace(`${base}docs/${t}/${slug ? slug + "/" : ""}${rest ? "#" + rest : ""}`);
+  }
+</script>
+
+<style>
+.docs-page{background:#F7F9FC;min-height:70vh}
+.body{display:flex;gap:24px;align-items:flex-start;padding-top:24px;padding-bottom:48px}
+.side{flex:0 0 200px;position:sticky;top:76px}
+.main{flex:1 1 auto;min-width:0}
+.toc{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.toc a{color:#33405A;text-decoration:none} .toc a:hover{color:var(--navy)}
+.fh{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.main :global([id]){scroll-margin-top:84px}
+@media (max-width:720px){
+  .body{flex-direction:column;align-items:stretch;gap:12px;padding-top:12px}
+  .side{display:none}
+}
+</style>

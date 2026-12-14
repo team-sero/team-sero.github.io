@@ -1,0 +1,12 @@
+{
+  "name": "sero-archive",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "python3 scripts/sync_assets.py",
+    "dev": "bun run sync && bun --bun astro dev",
+    "build": "bun run sync && bun --bun astro build",
+    "preview": "bun --bun astro preview"
+  },
+  "dependencies": { "astro": "5.1.1", "js-yaml": "4.3.3" }
+}

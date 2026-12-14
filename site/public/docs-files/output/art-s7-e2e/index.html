@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>S7 종단 시험 보고</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 레이아웃: 시나리오마다 단계 카드가 위에서 아래로 이어지고, 카드마다 순위·증거·검토 큐·그래프 네 칸. 이전 단계에서 바뀐 칸만 강조 */
+:root{--bg:#f6f7f5;--fg:#1d2321;--mut:#5d6764;--card:#ffffff;--line:#d9dedb;--acc:#0b6b5c;--accbg:#dff1ec;--warn:#9a5b00;--warnbg:#fbeccd;--bad:#a8321f;--badbg:#f8ded9;--mono:'IBM Plex Mono',ui-monospace,monospace;--sans:'Noto Sans KR',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121715;--fg:#e4eae7;--mut:#9aa6a2;--card:#1b2220;--line:#2d3734;--acc:#5fd0b8;--accbg:#173a33;--warn:#f0b84f;--warnbg:#3a2e12;--bad:#f08a76;--badbg:#3d1f1a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121715;--fg:#e4eae7;--mut:#9aa6a2;--card:#1b2220;--line:#2d3734;--acc:#5fd0b8;--accbg:#173a33;--warn:#f0b84f;--warnbg:#3a2e12;--bad:#f08a76;--badbg:#3d1f1a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.6;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+main{max-width:980px;margin:0 auto}
+h1{font-size:1.7rem;margin:0 0 6px;text-wrap:balance}
+h2{font-size:1.25rem;margin:44px 0 6px;text-wrap:balance}
+p{margin:6px 0;max-width:68ch}
+.lead{color:var(--mut)}
+.src{font-family:var(--mono);font-size:.78rem;color:var(--mut);margin-top:10px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+.flow span{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 10px;font-size:.85rem}
+.flow b{color:var(--acc)}
+.steps{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.step h3{margin:0 0 10px;font-size:1rem;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.step h3 i{font-style:normal;font-family:var(--mono);font-size:.75rem;color:var(--mut)}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pn{border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+.pn.ch{border-color:var(--acc);background:var(--accbg)}
+.pn .t{font-size:.72rem;letter-spacing:.06em;color:var(--mut);margin-bottom:5px;display:flex;justify-content:space-between;gap:6px}
+.pn.ch .t b{color:var(--acc)}
+.pn ol{margin:0;padding-left:1.3em;font-size:.88rem}
+.pn li{margin:1px 0}
+.k{font-family:var(--mono);font-size:.74rem;color:var(--mut)}
+.ev{font-family:var(--mono);font-size:.84rem}
+.none{color:var(--mut);font-size:.85rem}
+.q{font-size:.86rem}
+.q .tag{display:inline-block;font-size:.72rem;border-radius:4px;padding:0 6px;background:var(--warnbg);color:var(--warn);margin-bottom:3px}
+.q .op{font-family:var(--mono);font-size:.74rem;color:var(--mut);margin-top:3px}
+svg{width:100%;height:auto;max-height:150px}
+svg text{fill:var(--fg);font-family:var(--mono);font-size:13px}
+svg .n{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .c{stroke:var(--mut);stroke-width:1.4;fill:none}
+svg .o{stroke:var(--acc);stroke-width:2.2;stroke-dasharray:5 3;fill:none}
+svg .a{stroke:var(--acc);stroke-width:2.4;fill:none}
+.note{border-left:3px solid var(--warn);background:var(--warnbg);padding:8px 12px;border-radius:0 6px 6px 0;margin:14px 0;font-size:.9rem;max-width:72ch}
+.ok{border-left-color:var(--acc);background:var(--accbg)}
+table{border-collapse:collapse;font-size:.88rem;margin-top:10px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.wrap{overflow-x:auto}
+
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}
+.v{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 12px;font-size:.88rem}
+.v b{display:block;margin-bottom:3px}
+.pill{display:inline-block;border-radius:4px;padding:0 7px;font-size:.78rem;background:var(--accbg);color:var(--acc)}
+.pill.w{background:var(--warnbg);color:var(--warn)}
+td.n,th.n{text-align:right;font-family:var(--mono)}
+</style>
+<main>
+<h1>S7 종단 시험 보고</h1>
+<p class="lead">사건 결과를 손으로 쓰지 않고 시뮬레이터가 말한 복구 여부에서 읽어 증거를 만들고, 순위가 어떻게 달라지는지 끝까지 돌려 본 결과입니다. 기능 동작 확인이며 성능 주장이 아닙니다. 공유 실제 테스트베드(T3)는 미검증입니다.</p>
+
+<h2>합격 기준(사전 등록 9절)</h2>
+<div class="verdict">
+<div class="v"><b>1. T0·L 시험 <span class="pill">충족</span></b>순위 규칙, 증거 집계, 승인·기각 반영, 오염 주입, 빠진 의존성 시험이 모두 통과합니다.</div>
+<div class="v"><b>2. T1 사전 예측 <span class="pill">충족</span></b>T1-1·T1-2·T1-3·T1-4 모두 예측한 순위가 나왔습니다. T1-3은 틀리는 것이 예측이었고 실제로 틀렸습니다.</div>
+<div class="v"><b>3. T2 퇴행 없음 <span class="pill">충족</span></b>실제 기록 사건 40건 모두 order-api가 1위입니다.</div>
+<div class="v"><b>4. 전체 시험 <span class="pill">충족</span></b>3258 통과, 12 건너뜀, 실패 0건(기준선 3182). 세 번째 전체 실행 결과입니다. 앞선 두 번은 도구 7개로 바뀐 기대값과 추적 기록의 서비스 이름 노출 각 1건이 실패해 고친 뒤 다시 돌렸습니다.</div>
+<div class="v"><b>5. 미실행·T3 <span class="pill w">미검증 표기</span></b>실제 공유 테스트베드는 실행하지 않았고 통과로 쓰지 않았습니다.</div>
+</div>
+
+<h2>T1 시뮬레이터: 원인 서비스의 순위</h2>
+<p>B0은 알럿 서비스를 맨 앞에 두고 나머지는 거리·이름 순으로 놓는 기존 방식, B1은 무작위일 때 기대 순위입니다(후보 7개 기준 4.0). 낮을수록 좋습니다.</p>
+<div class="wrap"><table><tr><th>사건</th><th>원인</th><th class="n">순위</th><th class="n">B0</th><th class="n">B1 기대</th><th>1위(결정한 키)</th><th>상위 3</th></tr><tr><td>T1-1 downstream-5xx (냉시작)</td><td>product-catalog</td><td class='n'>2 / 7</td><td class='n'>5</td><td class='n'>4.0</td><td>frontend (증상 서비스)</td><td>frontend → product-catalog → cart …</td></tr><tr><td>T1-2 cascade-node-proxy-downstream (냉시작)</td><td>product-catalog</td><td class='n'>2 / 7</td><td class='n'>5</td><td class='n'>4.0</td><td>frontend (증상 서비스)</td><td>frontend → product-catalog → cart …</td></tr><tr><td>T1-3 cart 변형 (냉시작)</td><td>cart</td><td class='n'>3 / 7</td><td class='n'>3</td><td class='n'>4.0</td><td>frontend (증상 서비스)</td><td>frontend → product-catalog → cart …</td></tr><tr><td>T1-4 cart 변형 (시뮬레이터 복구 확인 3건 후)</td><td>cart</td><td class='n'>1 / 7</td><td class='n'>3</td><td class='n'>4.0</td><td>cart (증거)</td><td>cart → frontend → product-catalog …</td></tr><tr><td>T1-4 cart 변형 (복구 확인 1건 후)</td><td>cart</td><td class='n'>1 / 7</td><td class='n'>3</td><td class='n'>4.0</td><td>cart (증거)</td><td>cart → frontend → product-catalog …</td></tr><tr><td>B안 downstream-deploy-5xx (냉시작)</td><td>product-catalog</td><td class='n'>2 / 7</td><td class='n'>5</td><td class='n'>4.0</td><td>frontend (증상 서비스)</td><td>frontend → product-catalog → cart …</td></tr><tr><td>B안 downstream-deploy-5xx (복구 확인 3건 후)</td><td>product-catalog</td><td class='n'>1 / 7</td><td class='n'>5</td><td class='n'>4.0</td><td>product-catalog (증거)</td><td>product-catalog → frontend → cart …</td></tr></table></div>
+<div class="note">냉시작에서 원인이 2위인 것(T1-1·T1-2·B안)은 순위 신호가 일한 것이 아니라 토폴로지 가중치 0.8 때문입니다. 가중치가 낮은 cart(T1-3)는 냉시작에서 3위로 틀렸고, 시뮬레이터가 복구를 확인한 사건이 1건만 쌓여도 1위가 됩니다(T1-4). 사전 등록한 예측과 같습니다.</div>
+<div class="note ok">B안 시나리오(고칠 수 있는 하류): 시뮬레이터에서 product-catalog를 롤백해 frontend가 복구된 사건 3건(success, success, success)이 쌓이자 원인이 2위에서 1위로 올라가고, 결정한 키는 증거입니다. 같은 증거가 승격 제안 1건(frontend → product-catalog, 지지 3)으로 사람 검토 큐에 올라갑니다.</div>
+
+<h2>오학습 방지</h2>
+<table><tr><th>상황</th><th>결과</th></tr>
+<tr><td>원인은 cart인데 frontend를 롤백(시뮬레이터가 복구 안 됨으로 판정)</td><td>증거 0건 — 복구 확인이 실패라 쌓이지 않음</td></tr>
+<tr><td>진단이 원인을 cart라고 했는데 frontend를 고쳐 나은 사건</td><td>증거 0건, 건너뜀 사유 {"origin_differs_from_target": 1}</td></tr>
+<tr><td>다원인 시나리오(T1-6, 보고만)</td><td>알럿 서비스에 하류가 없어 후보가 자기 자신뿐이고 순위는 결정적입니다. 판정 대상이 아닙니다.</td></tr></table>
+
+<h2>T2 실제 기록 재생</h2>
+<table><tr><th>항목</th><th>결과</th></tr>
+<tr><td>입력</td><td>실제 실행 기록 events.db 13개, 사건 40건(전부 order-api)</td></tr>
+<tr><td>order-api가 1위</td><td><b>40건 중 40건</b>. 후보 3개(order-api, postgres, payment-mock). 냉시작에서 알럿 서비스가 항상 1위이므로 이 결과는 효과의 증거가 아니고 퇴행이 없다는 확인입니다.</td></tr>
+<tr><td>쓸 수 있었던 신호</td><td>가중치만(전부 1.0이라 정보 없음). 발생 시각·배포 변경 신호는 없음.</td></tr>
+<tr><td>증거</td><td>수정 전 0건, 수정 뒤 12건(전부 자기 원인, 스케일 조치 성공 확인). 사건 40건 중 38건의 순위에 증거 신호가 반영됩니다.</td></tr></table>
+<div class="note"><b>이 재생에서 발견한 결함:</b> 실제 기록의 조치 대상은 <code>order-api</code>처럼 네임스페이스가 없는데 증거 집계는 <code>네임스페이스/서비스</code> 형식만 받아 12건을 전부 건너뛰고 있었습니다. 이름만이면 사건의 네임스페이스로 해석하도록 고쳤고, 규칙을 끄면 실패하는 시험을 추가했습니다. 시뮬레이터·합성 시험만으로는 드러나지 않던 문제입니다.</div>
+
+<h2>함께 바꾼 것</h2>
+<table><tr><th>항목</th><th>전</th><th>후</th></tr>
+<tr><td>Tempo 도구</td><td>가정 이름 <code>query_tempo_traces</code>(service·namespace·시각)</td><td>규격 <code>search_tempo_traces</code>(datasourceUid·TraceQL query·start·end)와 <code>get_tempo_trace</code>(trace_id). 규격 도구 7개를 기존 도구와 같은 방식으로 열었습니다(수집·조사 역할 7개, 검증은 지표·변경만). 에이전트 도구 목록이 5개에서 7개로 바뀌어 지난 1~8차 평가와는 이어지지 않습니다</td></tr>
+<tr><td>원인 서비스</td><td>실제 응답에 필드가 없어 가드 불가</td><td>스팬에서 오류가 처음 생긴 서비스를 계산(외부 하류는 호출 스팬의 peer.service). 응답 모양은 가정이며 공용 서버로 확인하지 못했습니다.</td></tr>
+<tr><td>시나리오</td><td>하류를 고칠 수 없는 downstream-5xx뿐</td><td>고칠 수 있는 하류 downstream-deploy-5xx 추가(14종과 분리 폴더)</td></tr></table>
+
+<h2>한계</h2>
+<ul>
+<li>환경 T1은 신호가 현실보다 깨끗합니다. T3 공유 실제 테스트베드는 미검증이고, 그곳에서는 하류에 증거가 쌓일 수 없는 구조(조치 대상이 order-api뿐)라 이 결과가 그대로 나오지 않습니다.</li>
+<li>Tempo 스팬 응답 모양과 실제 트레이스 송신은 미확인입니다. 서비스가 트레이스를 보내기 전까지 에이전트의 Tempo 호출은 항상 빈 결과입니다.</li>
+<li>순위는 가설의 순서이며 근거가 아닙니다. 에이전트의 정확도·비용을 개선하는지는 이번 범위가 아닙니다.</li></ul>
+</main>
+</body></html>

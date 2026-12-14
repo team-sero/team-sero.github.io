@@ -1,0 +1,23 @@
+---
+// 글 카드(목록 3열 · 다음에 읽을 글). 시안 Devlog-A 카드: 대표 그림 · 카테고리 · 날짜 · 제목 · 한 줄 요약
+import { coverUrl, mmdd, postUrl, readMin, type Post } from "./posts";
+interface Props { post: Post; small?: boolean }
+const { post, small = false } = Astro.props;
+const d = post.data;
+---
+<a class:list={["pc", { small }]} href={postUrl(d.slug)} data-cat={d.category}>
+  <img src={coverUrl(post)} alt="" loading="lazy" width="800" height="450" />
+  {!small && <div class="pc-meta"><span class="pc-cat">{d.category}</span><span>{mmdd(d.date)}</span><span>· {readMin(post)}분</span></div>}
+  <h3>{d.title}</h3>
+  <p>{d.summary}</p>
+</a>
+<style>
+.pc{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;min-width:0}
+.pc img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--slot);border:1px solid var(--line);border-radius:8px}
+.pc:hover h3{color:var(--navy);text-decoration:underline}
+.pc-meta{display:flex;gap:8px;font-size:12px;color:var(--muted)}
+.pc-cat{color:var(--navy);font-weight:700}
+h3{margin:0;font-weight:700;font-size:18px;line-height:1.4;word-break:keep-all}
+p{margin:0;font-size:14px;line-height:1.6;color:var(--muted)}
+.small{gap:8px} .small h3{font-size:16px} .small p{font-size:13px}
+</style>

@@ -1,0 +1,314 @@
+[
+ {
+  "group": "인시던트",
+  "screen": "목록(개요)",
+  "file": "inc/overview.png",
+  "crop": null,
+  "caption": "KPI 4개 · 심각도 도넛 · 일별 추이 · 서비스×일자 히트맵 · 새 사건",
+  "step": "A-2"
+ },
+ {
+  "group": "인시던트",
+  "screen": "목록(개요)",
+  "file": "inc/api-incident-groups.png",
+  "crop": "inc/api-incident-groups@crop.png",
+  "caption": "알럿 묶기 (API 패널: GET /testbed/incident-groups)",
+  "step": "A-2"
+ },
+ {
+  "group": "인시던트",
+  "screen": "사건 상세",
+  "file": "inc/detail-proposal.png",
+  "crop": null,
+  "caption": "조치안 v1 카드 · 단계 표시 · 토큰 게이지",
+  "step": "A-3"
+ },
+ {
+  "group": "인시던트",
+  "screen": "사건 상세",
+  "file": "inc/detail-trace.png",
+  "crop": null,
+  "caption": "원인 추적 탭",
+  "step": "A-4"
+ },
+ {
+  "group": "인시던트",
+  "screen": "사건 상세",
+  "file": "inc/detail-span.png",
+  "crop": null,
+  "caption": "구간 분석 탭(트레이스 없음 · 이탈 지표)",
+  "step": "A-4"
+ },
+ {
+  "group": "인시던트",
+  "screen": "사건 상세",
+  "file": "inc/detail-drawer.png",
+  "crop": "inc/detail-drawer@crop.png",
+  "caption": "실행 상세 서랍(조사 단계 근거)",
+  "step": "A-4"
+ },
+ {
+  "group": "인시던트",
+  "screen": "사건 상세",
+  "file": "inc/detail-chat.png",
+  "crop": "inc/detail-chat@crop.png",
+  "caption": "에이전트 대화(질문 칩 → 근거 인용 답)",
+  "step": "A-5"
+ },
+ {
+  "group": "인시던트",
+  "screen": "사건 상세",
+  "file": "inc/detail-revise.png",
+  "crop": null,
+  "caption": "수정 요청 → 조치안 v2(4→3대)",
+  "step": "A-6"
+ },
+ {
+  "group": "인시던트",
+  "screen": "사건 상세",
+  "file": "inc/detail-approval.png",
+  "crop": null,
+  "caption": "승인 카드 · 에스컬레이션 줄",
+  "step": "A-7"
+ },
+ {
+  "group": "인시던트",
+  "screen": "사건 상세",
+  "file": "inc/detail-recovery.png",
+  "crop": null,
+  "caption": "승인 뒤 실행 · 복구 확인",
+  "step": "A-8"
+ },
+ {
+  "group": "인시던트",
+  "screen": "타임라인",
+  "file": "inc/timeline.png",
+  "crop": null,
+  "caption": "서비스별 레인 · 레이어 칩 · 직전 60분 상관 · 이상 히트맵",
+  "step": "A-11"
+ },
+ {
+  "group": "인시던트",
+  "screen": "회고·후속 조치",
+  "file": "inc/post-retro.png",
+  "crop": null,
+  "caption": "게시된 회고 문서",
+  "step": "A-9"
+ },
+ {
+  "group": "인시던트",
+  "screen": "회고·후속 조치",
+  "file": "inc/post-pr.png",
+  "crop": null,
+  "caption": "재발 방지 PR 초안",
+  "step": "A-9"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "지식 그래프",
+  "file": "kn/knowledge-overview.png",
+  "crop": null,
+  "caption": "통계 4칸 · 검토 큐 · 사건→지식 반영",
+  "step": "C-1"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "지식 그래프",
+  "file": "kn/knowledge-graph.png",
+  "crop": null,
+  "caption": "3계층 칩 + 전체 그래프 · 노드 상세",
+  "step": "C-1"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "지식 그래프",
+  "file": "kn/knowledge-queue.png",
+  "crop": "kn/knowledge-queue@crop.png",
+  "caption": "검토 큐(두 가지 중 고르기)",
+  "step": "C-2"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "지식 그래프",
+  "file": "kn/knowledge-learn.png",
+  "crop": null,
+  "caption": "온톨로지 학습 · 지금 재검증",
+  "step": "C-3"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "지식 그래프",
+  "file": "kn/knowledge-node.png",
+  "crop": null,
+  "caption": "노드 중심 그래프 + 스킬 관계(API 패널)",
+  "step": "C-4"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "지식 그래프",
+  "file": "kn/api-relations.png",
+  "crop": "kn/api-relations@crop.png",
+  "caption": "스킬 관계(F-3) API 패널",
+  "step": "C-4"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "지식 그래프",
+  "file": "kn/api-knowledge-scan.png",
+  "crop": "kn/api-knowledge-scan@crop.png",
+  "caption": "낡은 지식 찾기(F-4) API 패널",
+  "step": "C-5"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "런북·스킬",
+  "file": "kn/api-generate-runbook.png",
+  "crop": "kn/api-generate-runbook@crop.png",
+  "caption": "알럿만으로 런북 초안(C-8) API 패널 — 422 거부 그대로",
+  "step": "B-0"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "런북·스킬",
+  "file": "kn/skills-convert.png",
+  "crop": "kn/skills-convert@crop.png",
+  "caption": "런북 업로드 → 변환 5단계",
+  "step": "B-2"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "런북·스킬",
+  "file": "kn/skills-review.png",
+  "crop": null,
+  "caption": "변환 결과 검토(원문 ↔ 스킬 필드, 출처 태그)",
+  "step": "B-3"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "런북·스킬",
+  "file": "kn/api-consistency.png",
+  "crop": "kn/api-consistency@crop.png",
+  "caption": "런북↔스킬 일관성(C-10) · 분기 API 패널",
+  "step": "B-4"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "런북·스킬",
+  "file": "kn/skills-qualify.png",
+  "crop": null,
+  "caption": "샌드박스 재시험 통과 · 검증 4종",
+  "step": "B-5"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "런북·스킬",
+  "file": "kn/skills-approved.png",
+  "crop": null,
+  "caption": "승인(reviewer · lead)",
+  "step": "B-6"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "런북·스킬",
+  "file": "kn/skills-diff.png",
+  "crop": null,
+  "caption": "버전과 승인 · v0.1.0→v0.2.0 diff",
+  "step": "B-7"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "런북·스킬",
+  "file": "kn/skills-improve.png",
+  "crop": null,
+  "caption": "실행 이력 기반 개선",
+  "step": "B-8"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "런북·스킬",
+  "file": "kn/skills-reject.png",
+  "crop": null,
+  "caption": "재시험 실패 → 승인 차단 → 반려",
+  "step": "B-9"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "플레이북",
+  "file": "kn/playbook-flow.png",
+  "crop": null,
+  "caption": "조사 워크플로우 탭",
+  "step": "C-6"
+ },
+ {
+  "group": "지식·표준",
+  "screen": "플레이북",
+  "file": "kn/playbook-guard.png",
+  "crop": null,
+  "caption": "가드레일 토글 → 변경 제안 PR",
+  "step": "C-6"
+ },
+ {
+  "group": "에이전트 관리",
+  "screen": "변경·품질·자율",
+  "file": "ag/agent-improve-loop.png",
+  "crop": null,
+  "caption": "자동 개선 루프 · 조치량 부족 카드 (시뮬레이터)",
+  "step": "D-1"
+ },
+ {
+  "group": "에이전트 관리",
+  "screen": "변경·품질·자율",
+  "file": "ag/api-review-queue.png",
+  "crop": "ag/api-review-queue@crop.png",
+  "caption": "통합 검토 큐(F-7) API 패널 (시뮬레이터)",
+  "step": "D-3"
+ },
+ {
+  "group": "에이전트 관리",
+  "screen": "변경·품질·자율",
+  "file": "ag/agent-change.png",
+  "crop": null,
+  "caption": "변경 영향도 리뷰 (시뮬레이터)",
+  "step": "D-4"
+ },
+ {
+  "group": "에이전트 관리",
+  "screen": "변경·품질·자율",
+  "file": "ag/agent-retest.png",
+  "crop": null,
+  "caption": "과거 사건 재시험 결과 (시뮬레이터)",
+  "step": "D-4"
+ },
+ {
+  "group": "에이전트 관리",
+  "screen": "변경·품질·자율",
+  "file": "ag/agent-quality.png",
+  "crop": null,
+  "caption": "품질 스코어보드 30일(실측) — 원인 정답률 22%는 운영 기록 기준",
+  "step": "D-5"
+ },
+ {
+  "group": "에이전트 관리",
+  "screen": "변경·품질·자율",
+  "file": "ag/agent-autonomy.png",
+  "crop": null,
+  "caption": "자율 수준 강등 → 승급 요청 → 승인 (시뮬레이터)",
+  "step": "D-6"
+ },
+ {
+  "group": "에이전트 관리",
+  "screen": "툴 연동",
+  "file": "ag/tools.png",
+  "crop": null,
+  "caption": "연결된 조회 도구 목록",
+  "step": "D-7"
+ },
+ {
+  "group": "에이전트 관리",
+  "screen": "토큰 예산",
+  "file": "ag/budget.png",
+  "crop": null,
+  "caption": "사건별 예산 게이지 · 단계별 막대 · 예산 통제 정책",
+  "step": "A-10"
+ }
+]

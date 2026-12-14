@@ -1,0 +1,29 @@
+---
+import { u } from "../../lib/url";
+---
+<section class="cta">
+  <div class="wrap cta-in">
+    <div class="cta-t"><h2>실제 사건으로 직접 눌러 보세요</h2><p>녹화한 실제 응답으로 움직이는 체험판입니다.</p></div>
+    <a class="cta-b" href={u("console/")}>콘솔 체험하기</a>
+  </div>
+</section>
+<div class="m-cta"><a class="btn btn-primary" href={u("console/")}>콘솔 체험하기</a></div>
+<style>
+.cta{background:var(--navy);color:#fff}
+.cta-in{padding-top:56px;padding-bottom:56px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.cta-t{flex:1 1 420px;min-width:0}
+h2{margin:0 0 8px;font-size:28px;font-weight:900}
+.cta-t p{margin:0;font-size:15px;color:#D5DEF0}
+.cta-b{background:#fff;color:var(--navy);font-weight:700;font-size:16px;padding:14px 24px;border-radius:6px;text-decoration:none}
+.cta-b:hover{background:var(--chip)}
+.cta-b:focus-visible{outline-color:#fff}
+.m-cta{display:none}
+@media (max-width:720px){
+  .cta-in{padding-top:40px;padding-bottom:40px}
+  .cta-t{flex-basis:100%}
+  h2{font-size:22px}
+  .m-cta{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px;background:#fff;border-top:1px solid var(--line)}
+  .m-cta .btn{display:flex;justify-content:center;padding:12px;font-size:16px}
+  :global(body){padding-bottom:72px}
+}
+</style>

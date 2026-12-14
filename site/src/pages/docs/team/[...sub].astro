@@ -1,0 +1,10 @@
+---
+import DocsBrowser from "../../../components/docs/DocsBrowser.astro";
+import { DOC_TABS, liveSubs } from "../../../lib/docnav";
+export function getStaticPaths() {
+  const T = DOC_TABS.find((t) => t.key === "team")!;
+  return [{ params: { sub: undefined } }, ...liveSubs(T).map((x) => ({ params: { sub: x.slug } }))];
+}
+const { sub } = Astro.params;
+---
+<DocsBrowser tab="team" sub={sub} />

@@ -1,0 +1,233 @@
+---
+// 문서 > 결과 탭 (보고서형): 수치 4개 → 조사 구성 비교 표 → 8차 원자료 → 실험 카드 → 스킬 캐시 계산기 → 원자료
+import R from "../../data/results.json";
+import D from "../../data/docs.json";
+import { u } from "../../lib/url";
+import { DOC_TABS, subHref } from "../../lib/docnav";
+
+type Doc = { id: string; title: string; render?: string; file?: string; url?: string };
+const byId = new Map<string, Doc>((D.docs as Doc[]).map((d) => [d.id, d]));
+const href = (d: Doc) => (d.render ? u(`docs/${d.id}/`) : d.file ? u(d.file) : d.url || "#");
+const src = (k: string) => (R.sources as Record<string, { label: string; doc: string | null }>)[k];
+const srcLink = (k: string) => {
+  const s = src(k);
+  const d = s?.doc ? byId.get(s.doc) : undefined;
+  return { label: s?.label ?? k, href: d ? href(d) : null };
+};
+const sk = R.skill;
+const TEAM = DOC_TABS.find((t) => t.key === "team")!;
+const teamHref = (g: string) => { const x = TEAM.subs.find((s) => s.value === g); return u(subHref(TEAM, x)); };
+---
+<div class="res">
+  <section aria-labelledby="r-top" id="r-top-s">
+    <h2 id="r-top" class="vh">최종 수치</h2>
+    <p class="cap">{R.headline.caption}</p>
+    <dl class="tiles">
+      {R.headline.tiles.map((t, i) => (
+        <div class="tile">
+          <dt>{t.label}</dt>
+          <dd class={"num" + (i === 0 ? " hi" : "")}>{t.value}</dd>
+          <dd class="det">{t.detail}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section aria-labelledby="r-t1" class="block">
+    <h2 id="r-t1">{R.table1.caption}</h2>
+    <div class="tscroll" tabindex="0" role="region" aria-label="조사 구성 비교 표 (가로로 밀어서 보기)">
+      <table>
+        <thead><tr>{R.table1.columns.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+        <tbody>
+          {R.table1.rows.map((r: any) => (
+            <tr class={r.highlight ? "hl" : ""}>
+              <th scope="row">{r.name}<span class="run">{r.run}</span></th>
+              <td>{r.cause}</td><td>{r.action}</td><td>{r.tokens}</td><td>{r.time}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">{R.table1.note}</p>
+    <p class="srcs">출처: {R.table1.sources.map((k, i) => { const s = srcLink(k); return <>{i > 0 && " · "}{s.href ? <a href={s.href}>{s.label}</a> : s.label}</>; })}</p>
+  </section>
+
+  <section aria-labelledby="r-r8" class="block">
+    <h2 id="r-r8">{R.round8.caption}</h2>
+    <div class="tscroll" tabindex="0" role="region" aria-label="8차 원자료 표">
+      <table>
+        <thead><tr>{R.round8.columns.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+        <tbody>{R.round8.rows.map((r) => <tr><th scope="row">{r[0]}</th>{r.slice(1).map((c) => <td>{c}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+    <p class="note">{R.round8.note}</p>
+    <details class="sub">
+      <summary>{R.baseline.caption}</summary>
+      <div class="tscroll" tabindex="0" role="region" aria-label="기준선 표">
+        <table>
+          <thead><tr>{R.baseline.columns.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+          <tbody>{R.baseline.rows.map((r) => <tr><th scope="row">{r[0]}</th>{r.slice(1).map((c) => <td>{c}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+    <p class="srcs">출처: {R.round8.sources.map((k, i) => { const s = srcLink(k); return <>{i > 0 && " · "}{s.href ? <a href={s.href}>{s.label}</a> : s.label}</>; })}</p>
+  </section>
+
+  <section aria-labelledby="r-exp" class="block" id="experiments">
+    <h2 id="r-exp">실험 카드</h2>
+    <p class="cap">차수별 한 줄. 누르면 여섯 칸(환경 · 과제 · 방식 · 지표 · 결과 · 결론)이 펼쳐집니다.</p>
+    <ul class="exps">
+      {R.experiments.map((e: any) => (
+        <li id={`exp-${e.id}`}>
+          <details>
+            <summary>
+              <span class="ed mono">{e.date}</span>
+              <span class="et"><b>{e.title}</b><span class="eo">{e.owner}</span></span>
+              <span class="el">{e.line}</span>
+            </summary>
+            <dl class="six">
+              <dt>환경</dt><dd>{e.env}</dd>
+              <dt>과제</dt><dd>{e.task}</dd>
+              <dt>방식</dt><dd>{e.method}</dd>
+              <dt>지표</dt><dd>{e.metric}</dd>
+              <dt>결과</dt><dd>{e.result}</dd>
+              <dt>결론</dt><dd>{e.conclusion}</dd>
+            </dl>
+            <div class="elinks">
+              {e.docs.map((id: string) => byId.get(id)).filter(Boolean).map((d: Doc) => <a class="chip" href={href(d)}>{d.title}</a>)}
+              {e.blog && <a class="chip blog" href={u(`blog/${e.blog}/`)}>블로그 글</a>}
+              {e.console && <a class="chip blog" href={u(`console/?play=${e.console}-1`)}>콘솔 시나리오 {e.console}</a>}
+              {e.teamGroup && <a class="chip blog" href={teamHref(e.teamGroup)}>팀 지식 › {e.teamGroup}</a>}
+            </div>
+            <p class="srcs">출처: {e.sources.map((k: string, i: number) => { const s = srcLink(k); return <>{i > 0 && " · "}{s.href ? <a href={s.href}>{s.label}</a> : s.label}</>; })}</p>
+          </details>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="r-calc" class="block calc" id="calculator"
+    data-off-t={sk.off.tokensK} data-on-t={sk.on.tokensK} data-off-s={sk.off.timeS} data-on-s={sk.on.timeS}>
+    <div class="ch"><h2 id="r-calc">스킬 캐시 계산기</h2><span class="muted">Skill ON/OFF 비교 실험(각 {sk.runs}회)의 사건당 평균으로 계산</span></div>
+    <div class="sl">
+      <label for="c-n">하루 알럿 수 · <b class="mono" id="c-n-v">40건</b></label>
+      <input id="c-n" type="range" min="10" max="200" step="10" value="40" />
+    </div>
+    <div class="sl">
+      <label for="c-h">스킬 적중률(맞는 스킬이 있는 알럿 비율) · <b class="mono" id="c-h-v">50%</b></label>
+      <input id="c-h" type="range" min="0" max="100" step="5" value="50" />
+    </div>
+    <div class="cmp">
+      <div class="box">
+        <div class="bl">스킬 없이</div>
+        <div class="vals"><div><div class="big mono" id="c-off-t">–</div><div class="sm">입력 토큰 / 일</div></div><div><div class="big mono" id="c-off-s">–</div><div class="sm">조사 시간 / 일</div></div></div>
+      </div>
+      <div class="box on">
+        <div class="bl">스킬로</div>
+        <div class="vals"><div><div class="big mono" id="c-on-t">–</div><div class="sm" id="c-on-tp">입력 토큰 / 일</div></div><div><div class="big mono" id="c-on-s">–</div><div class="sm" id="c-on-sp">조사 시간 / 일</div></div></div>
+      </div>
+    </div>
+    <p class="save" aria-live="polite" id="c-save"></p>
+    <div class="formula">
+      <b>계산식</b>
+      <code>입력 토큰/일 = N × (h × {sk.on.tokensK}K + (1 − h) × {sk.off.tokensK}K)</code>
+      <code>조사 시간/일 = N × (h × {sk.on.timeS}초 + (1 − h) × {sk.off.timeS}초)</code>
+      <span>N = 하루 알럿 수, h = 스킬 적중률. 스킬 없이 = h 가 0 일 때. 30일 절감 = 하루 절감 × 30.</span>
+    </div>
+    <p class="note">{sk.tokenKind}과 조사 시간만 다룹니다. {sk.caveat} 스킬이 맞지 않는 알럿은 스킬 없이와 같은 비용이라고 가정했습니다.
+      출처: {(() => { const s = srcLink(sk.source); return s.href ? <a href={s.href}>{s.label}</a> : s.label; })()}</p>
+  </section>
+
+  <section aria-labelledby="r-raw" class="block">
+    <h2 id="r-raw">원자료와 시험 환경</h2>
+    <ul class="raw">
+      {R.raw.docs.map((id) => byId.get(id)).filter(Boolean).map((d: any) => <li><a href={href(d)}>{d.title}</a></li>)}
+    </ul>
+  </section>
+</div>
+
+<script>
+  const c = document.getElementById("calculator")!;
+  const offT = +c.dataset.offT!, onT = +c.dataset.onT!, offS = +c.dataset.offS!, onS = +c.dataset.onS!;
+  const n = document.getElementById("c-n") as HTMLInputElement;
+  const h = document.getElementById("c-h") as HTMLInputElement;
+  const $ = (id: string) => document.getElementById(id)!;
+  const tok = (k: number) => (k >= 1000 ? (k / 1000).toFixed(2) + "M" : Math.round(k) + "K");
+  const dur = (s: number) => (s >= 3600 ? (s / 3600).toFixed(1) + "시간" : Math.round(s / 60) + "분");
+  const pct = (a: number, b: number) => (a ? Math.round((1 - b / a) * 100) : 0);
+  function calc() {
+    const N = +n.value, H = +h.value / 100;
+    const t0 = N * offT, t1 = N * (H * onT + (1 - H) * offT);
+    const s0 = N * offS, s1 = N * (H * onS + (1 - H) * offS);
+    $("c-n-v").textContent = N + "건"; $("c-h-v").textContent = Math.round(H * 100) + "%";
+    $("c-off-t").textContent = tok(t0); $("c-off-s").textContent = dur(s0);
+    $("c-on-t").textContent = tok(t1); $("c-on-s").textContent = dur(s1);
+    $("c-on-tp").textContent = `입력 토큰 / 일 · 약 ${pct(t0, t1)}%↓`;
+    $("c-on-sp").textContent = `조사 시간 / 일 · 약 ${pct(s0, s1)}%↓`;
+    $("c-save").textContent = `하루 ${tok(t0 - t1)} 토큰 · ${dur(s0 - s1)} 절감, 30일이면 ${tok((t0 - t1) * 30)} 토큰 · ${dur((s0 - s1) * 30)}.`;
+  }
+  n.addEventListener("input", calc); h.addEventListener("input", calc); calc();
+</script>
+
+<style>
+.res{display:flex;flex-direction:column;gap:18px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cap{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:10px;margin:0}
+.tile{padding:18px;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.tile:last-child{border-right:0}
+.tile dt{font-size:13px;color:var(--muted)} .tile dd{margin:0}
+.tile .num{font-family:var(--mono);font-size:30px;line-height:1.2} .tile .num.hi{color:var(--navy)}
+.tile .det{font-size:12px;color:var(--muted)}
+.tile .num{order:0} .tile dt{order:1} .tile .det{order:2}
+.block{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.block h2{font-size:17px;margin:0 0 12px}
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+th,td{padding:9px 14px;text-align:left;border-top:1px solid #EEF2F8;white-space:nowrap}
+thead th{background:#F7F9FC;color:var(--muted);font-size:12px;font-weight:500;border-top:0}
+tbody th{font-weight:500}
+.run{display:block;font-size:12px;color:var(--muted);font-weight:400}
+tr.hl{background:var(--chip);font-weight:700} tr.hl th{font-weight:700}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.6}
+.srcs{font-size:12px;color:var(--muted);margin:6px 0 0}
+.sub{margin-top:12px} .sub summary{cursor:pointer;font-size:14px;color:var(--navy);margin-bottom:8px}
+.exps{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px}
+.exps li+li{border-top:1px solid #EEF2F8}
+.exps summary{display:grid;grid-template-columns:120px 230px 1fr;gap:12px;padding:11px 14px;cursor:pointer;align-items:baseline;font-size:14px}
+.exps summary::-webkit-details-marker{display:none}
+.exps summary:hover{background:#F7F9FC}
+.ed{font-size:12px;color:var(--muted)} .et{display:flex;flex-direction:column} .eo{font-size:12px;color:var(--muted)} .el{color:#33405A}
+.exps details[open] summary{background:#F7F9FC}
+.six{display:grid;grid-template-columns:56px 1fr;gap:8px 12px;margin:0;padding:12px 14px 4px;font-size:14px;line-height:1.6}
+.six dt{color:var(--muted);font-weight:700;font-size:13px} .six dd{margin:0}
+.elinks{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px 0}
+.elinks .chip{text-decoration:none;font-size:12px;padding:3px 10px}
+.elinks .chip.blog{background:#fff;border:1px solid var(--navy)}
+.exps .srcs{padding:0 14px 12px}
+.calc{display:flex;flex-direction:column;gap:14px}
+.ch{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap} .ch h2{margin:0} .ch .muted{font-size:13px}
+.sl{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#33405A}
+.sl b{color:var(--navy)}
+.sl input{width:100%;accent-color:var(--navy)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.box{border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.box.on{border:1.5px solid var(--navy);background:var(--chip)}
+.bl{font-size:13px;color:var(--muted)} .box.on .bl{color:var(--navy);font-weight:700}
+.vals{display:flex;gap:24px;margin-top:6px;flex-wrap:wrap}
+.big{font-size:24px} .box.on .big{color:var(--navy)}
+.sm{font-size:12px;color:var(--muted)} .box.on .sm{color:#33405A}
+.save{margin:0;font-size:14px;font-weight:700;color:var(--navy)}
+.formula{display:flex;flex-direction:column;gap:4px;font-size:13px;background:var(--soft);border-radius:8px;padding:12px 14px}
+.formula code{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.formula span{color:var(--muted)}
+.raw{margin:0;padding-left:18px;font-size:14px;line-height:1.9}
+@media (max-width:720px){
+  .tiles{grid-template-columns:1fr 1fr}
+  .tile:nth-child(2){border-right:0} .tile:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .tile .num{font-size:24px}
+  .block{padding:14px}
+  .exps summary{grid-template-columns:1fr;gap:2px}
+  .cmp{grid-template-columns:1fr}
+}
+</style>

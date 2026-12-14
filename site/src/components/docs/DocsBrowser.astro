@@ -1,0 +1,365 @@
+---
+// 기술 문서 · 산출물 · 팀 지식 목록 (분류 전체 또는 하위 분류 하나). 왼쪽 필터, 가운데 목록, 오른쪽 서랍.
+import Base from "../../layouts/Base.astro";
+import DocsHead from "./DocsHead.astro";
+import DocRow from "./DocRow.astro";
+import { u } from "../../lib/url";
+import { DOC_TABS, DOCS, docsOf } from "../../lib/docnav";
+
+type Doc = Record<string, any>;
+interface Props { tab: "tech" | "output" | "team"; sub?: string }
+const { tab, sub } = Astro.props;
+const T = DOC_TABS.find((t) => t.key === tab)!;
+const S = sub ? T.subs.find((x) => x.slug === sub) : undefined;
+let docs = docsOf(T, S);
+if (tab === "team") docs = [...docs].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+const uniq = (k: string, order?: string[]) => {
+  const v = [...new Set(docs.map((d) => d[k]).filter(Boolean))] as string[];
+  return order ? order.filter((o) => v.includes(o)).concat(v.filter((x) => !order.includes(x)).sort()) : v.sort();
+};
+const EPICS = ["A", "B", "C", "D", "E", "F", "G", "common", "pm", "review"];
+const ALL: Record<string, { key: string; label: string; values: string[] }[]> = {
+  tech: [
+    { key: "group", label: "묶음", values: uniq("group", T.subs.map((x) => x.value)) },
+    { key: "kind", label: "종류", values: uniq("kind", ["설계", "명세", "가이드", "도메인 지식", "결정", "검토", "보고서", "인계", "회의 기록"]) },
+    { key: "reader", label: "읽는 사람", values: uniq("reader", ["처음 보는 사람", "개발자", "평가자"]) },
+    { key: "epic", label: "에픽", values: uniq("epic", EPICS) },
+    { key: "source", label: "출처", values: uniq("source") },
+  ],
+  output: [
+    { key: "format", label: "형식", values: uniq("format", T.subs.map((x) => x.value)) },
+    { key: "use", label: "쓰임", values: uniq("use", ["발표", "기획", "설계", "보고", "회의", "블로그", "설명·온보딩"]) },
+  ],
+  team: [
+    { key: "group", label: "종류", values: uniq("group", T.subs.map((x) => x.value)) },
+    { key: "epic", label: "에픽", values: uniq("epic", EPICS) },
+  ],
+};
+// 하위 분류 페이지에서는 그 분류 기준 필터를 빼고, 값이 하나뿐인 필터도 뺀다
+const FILTERS = ALL[tab].filter((g) => !(S && g.key === T.field) && g.values.length > 1);
+const groups = tab === "tech" && !S ? T.subs.filter((x) => docs.some((d) => d.group === x.value)) : [];
+const hasOld = docs.some((d) => d.status !== "현행");
+
+const KEEP = ["id", "title", "tab", "group", "sub", "kind", "reader", "epic", "author", "status", "supersededBy", "source", "origin", "date", "version",
+  "format", "use", "week", "lineage", "summary", "thumb", "file", "url", "render", "pages", "converted", "meta"];
+const lite = Object.fromEntries(DOCS.map((d) => [d.id, Object.fromEntries(KEEP.filter((k) => d[k] !== undefined).map((k) => [k, d[k]]))]));
+const title = S ? `${S.label} · ${T.label}` : T.label;
+---
+<Base title={title} active="docs" description={`${T.label}${S ? ` › ${S.label}` : ""} — S.E.R.O 가 남긴 기록`}>
+  <div class="docs-page">
+    <DocsHead tab={tab} sub={sub} />
+
+    <div class="wrap body">
+      <aside class="side" aria-label="필터">
+        <div class="frow">
+          <label class="vh" for="q">제목 · 내용 검색</label>
+          <input type="search" id="q" placeholder="제목·내용 검색" autocomplete="off" />
+          <button type="button" class="fbtn" id="fopen" aria-expanded="false" aria-controls="fsheet">필터 <span id="fcount"></span></button>
+        </div>
+        <div class="fsheet" id="fsheet">
+          <div class="sheet-h"><b>필터</b><button type="button" class="x" id="fclose" aria-label="필터 닫기">×</button></div>
+          {FILTERS.map((g) => (
+            <fieldset>
+              <legend>{g.label}</legend>
+              {g.values.map((v) => <label class="fl"><input type="checkbox" data-key={g.key} value={v} />{v}</label>)}
+            </fieldset>
+          ))}
+          {hasOld && (tab === "output" ? (
+            <fieldset>
+              <legend>판</legend>
+              <label class="fl"><input type="radio" name="ver" value="final" checked />최종판만</label>
+              <label class="fl"><input type="radio" name="ver" value="all" />모든 판</label>
+            </fieldset>
+          ) : (
+            <fieldset>
+              <legend>상태</legend>
+              <label class="fl"><input type="checkbox" class="showold" />대체됨 · 초안도 보기</label>
+            </fieldset>
+          ))}
+          <button type="button" class="reset" id="freset">필터 지우기</button>
+        </div>
+      </aside>
+
+      <main class="main" id="main-content">
+        <h2 class="vh">{title}</h2>
+        <div class="lhead"><span id="lcount" aria-live="polite"></span><div class="chips" id="chips"></div></div>
+
+        {tab === "tech" && (groups.length ? (
+          <div class="list">
+            {groups.map((g) => (
+              <section class="grp">
+                <h3 class="gh"><a href={u(`docs/tech/${g.slug}/`)}>{g.label}</a> <span class="gn"></span></h3>
+                <ul>{docs.filter((d) => d.group === g.value).map((d) => <DocRow d={d} />)}</ul>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div class="list"><section class="grp"><ul>{docs.map((d) => <DocRow d={d} />)}</ul></section></div>
+        ))}
+
+        {tab === "output" && (
+          <div class="list gallery">
+            <ul class="cards">
+              {docs.map((d) => (
+                <li class="item" data-id={d.id} data-status={d.status}
+                  data-q={`${d.title} ${d.summary || ""} ${d.format} ${d.use}`.toLowerCase()}>
+                  <button type="button" class="card" data-open={d.id}>
+                    <span class="thumb">
+                      {d.thumb ? <img src={u(d.thumb)} alt="" loading="lazy" /> : <span class="mono">{d.format}</span>}
+                    </span>
+                    <span class="cb">
+                      <b>{d.title}</b>
+                      <span class="cchips">
+                        <span class="chip2">{d.format === "발표 PPT" ? "발표 자료" : d.format}</span><span class="chip2">{d.use}</span>
+                        {d.version && <span class="chip2 mono">{d.version}</span>}
+                        {d.status !== "현행" && <span class="chip2 old">{d.status}</span>}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {tab === "team" && (
+          <div class="list"><ul class="tl">{docs.map((d) => <DocRow d={d} team />)}</ul></div>
+        )}
+        <p class="empty" id="empty" hidden>조건에 맞는 문서가 없습니다. 필터를 지워 보세요.</p>
+      </main>
+    </div>
+
+    <div class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="dr-title" hidden>
+      <div class="dr-in">
+        <div class="dr-prev" id="dr-prev"></div>
+        <div class="dr-body">
+          <div class="dr-top"><h2 id="dr-title"></h2><button type="button" class="x" id="dr-close" aria-label="서랍 닫기">×</button></div>
+          <p class="dr-desc" id="dr-desc"></p>
+          <div class="dr-old" id="dr-old" hidden></div>
+          <dl class="dr-props" id="dr-props"></dl>
+          <div class="dr-lin" id="dr-lin" hidden></div>
+          <div class="dr-act" id="dr-act"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" id="docs-data" set:html={JSON.stringify({ docs: lite, tab, base: u("/") })} />
+</Base>
+
+<script>
+  type Doc = Record<string, any>;
+  const data = JSON.parse(document.getElementById("docs-data")!.textContent!);
+  const DOCS: Record<string, Doc> = data.docs;
+  const TAB: string = data.tab;
+  const BASE: string = data.base;
+  const url = (p: string) => (/^https?:/.test(p) ? p : BASE + p.replace(/^\//, ""));
+  const q = document.getElementById("q") as HTMLInputElement;
+  const side = document.querySelector<HTMLElement>(".side")!;
+
+  // 주소 해시: #q=…&kind=…&old=1&ver=all
+  function writeHash() {
+    const p = new URLSearchParams();
+    if (q.value.trim()) p.set("q", q.value.trim());
+    side.querySelectorAll<HTMLInputElement>("input[type=checkbox][data-key]:checked").forEach((c) => p.append(c.dataset.key!, c.value));
+    if (side.querySelector<HTMLInputElement>(".showold")?.checked) p.set("old", "1");
+    if (side.querySelector<HTMLInputElement>("input[name=ver]:checked")?.value === "all") p.set("ver", "all");
+    const s = p.toString();
+    history.replaceState(null, "", s ? "#" + s : location.pathname + location.search);
+  }
+  function readHash() {
+    const p = new URLSearchParams(decodeURIComponent(location.hash.slice(1)));
+    q.value = p.get("q") || "";
+    side.querySelectorAll<HTMLInputElement>("input[type=checkbox][data-key]").forEach((c) => (c.checked = p.getAll(c.dataset.key!).includes(c.value)));
+    const old = side.querySelector<HTMLInputElement>(".showold"); if (old) old.checked = p.get("old") === "1";
+    side.querySelectorAll<HTMLInputElement>("input[name=ver]").forEach((r) => (r.checked = r.value === (p.get("ver") || "final")));
+  }
+
+  function apply() {
+    const sel: Record<string, string[]> = {};
+    side.querySelectorAll<HTMLInputElement>("input[type=checkbox][data-key]:checked").forEach((c) => (sel[c.dataset.key!] ||= []).push(c.value));
+    const showOld = side.querySelector<HTMLInputElement>(".showold")?.checked ?? false;
+    const allVer = side.querySelector<HTMLInputElement>("input[name=ver]:checked")?.value === "all";
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0, total = 0;
+    document.querySelectorAll<HTMLElement>(".list .item").forEach((el) => {
+      const d = DOCS[el.dataset.id!];
+      total++;
+      let ok = Object.entries(sel).every(([k, vs]) => vs.includes(d[k]));
+      if (ok && words.length) ok = words.every((w) => el.dataset.q!.includes(w));
+      if (ok && d.status !== "현행") ok = TAB === "output" ? allVer : showOld;
+      el.hidden = !ok; if (ok) n++;
+    });
+    document.querySelectorAll<HTMLElement>(".list .grp").forEach((g) => {
+      const k = g.querySelectorAll(".item:not([hidden])").length;
+      g.hidden = k === 0; const gn = g.querySelector(".gn"); if (gn) gn.textContent = String(k);
+    });
+    document.getElementById("empty")!.hidden = n > 0;
+    const hasVer = !!side.querySelector("input[name=ver], .showold");
+    const verTxt = !hasVer ? "" : TAB === "output" ? (allVer ? " · 모든 판" : " · 최종판만") : (showOld ? " · 대체됨 포함" : "");
+    document.getElementById("lcount")!.textContent = `${n}개${n !== total ? ` / ${total}개` : ""}${verTxt}`;
+    const chips = document.getElementById("chips")!;
+    chips.replaceChildren();
+    const nsel = Object.values(sel).flat().length + (words.length ? 1 : 0);
+    if (words.length) chips.append(chip(`검색: ${q.value.trim()}`, () => { q.value = ""; apply(); }));
+    for (const [k, vs] of Object.entries(sel)) for (const v of vs)
+      chips.append(chip(v, () => { const c = side.querySelector<HTMLInputElement>(`input[data-key="${k}"][value="${CSS.escape(v)}"]`); if (c) c.checked = false; apply(); }));
+    document.getElementById("fcount")!.textContent = nsel ? String(nsel) : "";
+    writeHash();
+  }
+  function chip(label: string, off: () => void) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "fchip"; b.textContent = label + " ×"; b.setAttribute("aria-label", `${label} 필터 빼기`);
+    b.addEventListener("click", off);
+    return b;
+  }
+
+  // 서랍
+  const dr = document.getElementById("drawer")!;
+  let lastFocus: HTMLElement | null = null;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+  function openDrawer(id: string, from?: HTMLElement) {
+    const d = DOCS[id]; if (!d) return;
+    lastFocus = from || (document.activeElement as HTMLElement);
+    document.getElementById("dr-title")!.textContent = d.title;
+    document.getElementById("dr-desc")!.textContent = d.summary || "";
+    const prev = document.getElementById("dr-prev")!;
+    prev.innerHTML = d.thumb ? `<img src="${esc(url(d.thumb))}" alt="${esc(d.title)} 첫 화면 미리보기">`
+      : `<span>${esc(d.format || "")}${d.pages ? ` · ${d.pages}쪽` : ""}</span>`;
+    prev.classList.toggle("none", !d.thumb && d.tab !== "output");
+    const old = document.getElementById("dr-old")!;
+    if (d.status === "대체됨" || d.status === "초안") {
+      const nw = d.supersededBy && DOCS[d.supersededBy];
+      old.hidden = false;
+      old.innerHTML = `${d.status === "대체됨" ? "대체된 문서입니다." : "최종판이 아닌 판입니다."}` +
+        (nw ? ` 새 판: <button type="button" class="lnk" data-open="${esc(nw.id)}">${esc(nw.title)}</button>` : "");
+    } else old.hidden = true;
+    const fmt = d.format === "발표 PPT" ? "발표 자료" : d.format;
+    const props: [string, any][] = d.tab === "output"
+      ? [["형식", fmt], ["쓰임", d.use], ["판", d.version], ["주차", d.week ? `${d.week}주차` : ""], ["작성", d.author], ["날짜", d.date], ["쪽수", d.pages], ["변환", d.converted], ["원본", d.origin]]
+      : [["종류", d.kind], ["묶음", [d.group, d.sub].filter(Boolean).join(" · ")], ["읽는 사람", d.reader], ["에픽", d.epic], ["작성", d.author], ["상태", d.status],
+         ["판", d.version], ["날짜", d.date], ["출처", d.source], ["원본", d.origin]];
+    document.getElementById("dr-props")!.innerHTML = props.filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(String(v))}</dd>`).join("");
+    const lin = document.getElementById("dr-lin")!;
+    if (d.lineage && d.lineage.length > 1) {
+      lin.hidden = false;
+      lin.innerHTML = `<div class="lh">판 계보</div><ol>` + d.lineage.map((i: string) => {
+        const x = DOCS[i]; if (!x) return "";
+        const lab = esc(x.version || x.title);
+        return `<li>${i === d.id ? `<b aria-current="true">${lab}</b>` : `<button type="button" class="lnk" data-open="${esc(i)}">${lab}</button>`}</li>`;
+      }).join("") + `</ol>`;
+    } else lin.hidden = true;
+    const act: string[] = [];
+    if (d.render) act.push(`<a class="b1" href="${esc(url(`docs/${d.id}/`))}">읽기</a>`);
+    if (d.file) act.push(`<a class="${d.render ? "b2" : "b1"}" href="${esc(url(d.file))}" target="_blank" rel="noopener">${d.render ? "원본 파일" : "열기"}</a>`);
+    if (d.url) act.push(`<a class="b1" href="${esc(d.url)}" target="_blank" rel="noopener">GitHub 에서 보기</a>`);
+    if (d.tab === "team") act.push(`<a class="b2" href="${esc(url("blog/?tab=weeks"))}">블로그 주간 기록</a>`);
+    document.getElementById("dr-act")!.innerHTML = act.join("");
+    dr.hidden = false;
+    document.body.classList.add("dr-open");
+    document.querySelectorAll(".item.sel").forEach((e) => e.classList.remove("sel"));
+    document.querySelector(`.item[data-id="${CSS.escape(id)}"]`)?.classList.add("sel");
+    (document.getElementById("dr-close") as HTMLElement).focus();
+  }
+  function closeDrawer(refocus = true) {
+    if (dr.hidden) return;
+    dr.hidden = true; document.body.classList.remove("dr-open");
+    document.querySelectorAll(".item.sel").forEach((e) => e.classList.remove("sel"));
+    if (refocus && lastFocus) lastFocus.focus();
+  }
+  document.addEventListener("click", (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>("[data-open]");
+    if (t) { e.preventDefault(); openDrawer(t.dataset.open!, t); }
+  });
+  document.getElementById("dr-close")!.addEventListener("click", () => closeDrawer());
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDrawer(); closeSheet(); } });
+
+  // 휴대폰 필터 시트
+  const sheet = document.getElementById("fsheet")!, fopen = document.getElementById("fopen")!;
+  function closeSheet() { sheet.classList.remove("open"); fopen.setAttribute("aria-expanded", "false"); }
+  fopen.addEventListener("click", () => { const o = !sheet.classList.contains("open"); sheet.classList.toggle("open", o); fopen.setAttribute("aria-expanded", String(o)); });
+  document.getElementById("fclose")!.addEventListener("click", () => { closeSheet(); fopen.focus(); });
+  document.getElementById("freset")!.addEventListener("click", () => {
+    side.querySelectorAll<HTMLInputElement>("input[type=checkbox]").forEach((c) => (c.checked = false));
+    side.querySelectorAll<HTMLInputElement>("input[name=ver]").forEach((r) => (r.checked = r.value === "final"));
+    q.value = ""; apply();
+  });
+  side.querySelectorAll(".fsheet input").forEach((i) => i.addEventListener("change", apply));
+  q.addEventListener("input", apply);
+
+  readHash();
+  apply();
+</script>
+
+<style>
+.docs-page{background:#F7F9FC;min-height:70vh}
+.body{display:flex;gap:24px;align-items:flex-start;padding-top:24px;padding-bottom:48px}
+.side{flex:0 0 200px;position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto}
+.main{flex:1 1 auto;min-width:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.grp[hidden],.item[hidden],.empty[hidden]{display:none!important}
+legend{font-size:12px;font-weight:700;color:var(--muted);padding:0;margin-bottom:6px}
+.frow{display:flex;gap:8px}
+#q{font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%;min-width:0}
+.fbtn{display:none}
+.fsheet{display:flex;flex-direction:column;gap:18px;margin-top:20px}
+.sheet-h{display:none}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fl{display:flex;align-items:center;gap:8px;font-size:14px;color:#33405A;cursor:pointer}
+.fl input{accent-color:var(--navy);margin:0}
+.reset{align-self:flex-start;font:inherit;font-size:13px;background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;padding:0}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--chip);color:var(--navy);border:0;cursor:pointer}
+.grp{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.gh{margin:0;padding:8px 16px;background:#F7F9FC;font-size:12px;font-weight:700;color:var(--muted)}
+.gh a{color:inherit;text-decoration:none} .gh a:hover{color:var(--navy);text-decoration:underline}
+.gn{font-weight:500;margin-left:4px}
+.grp ul,.tl{list-style:none;margin:0;padding:0}
+.tl{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{width:100%;height:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;overflow:hidden}
+.card:hover,.item.sel .card{border-color:var(--navy)}
+.thumb{aspect-ratio:16/9;background:#EEF2F8;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+.cb{padding:14px;display:flex;flex-direction:column;gap:8px}
+.cchips{display:flex;gap:6px;flex-wrap:wrap}
+.chip2{font-size:12px;padding:2px 8px;border-radius:999px;background:#EEF2F8;color:#33405A}
+.chip2.old{background:#FFF4E5;color:#7A4B00}
+.empty{color:var(--muted);font-size:14px}
+.drawer{position:fixed;top:80px;right:max(16px,calc((100vw - 1200px)/2 + 16px));width:340px;max-height:calc(100vh - 96px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(14,52,113,.12);z-index:30}
+.dr-prev{aspect-ratio:4/3;background:#EEF2F8;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);overflow:hidden}
+.dr-prev :global(img){width:100%;height:100%;object-fit:contain}
+.dr-prev.none{display:none}
+.dr-body{padding:18px;display:flex;flex-direction:column;gap:14px}
+.dr-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.dr-top h2{font-size:18px;margin:0;overflow-wrap:anywhere}
+.x{font:inherit;font-size:22px;line-height:1;background:none;border:0;color:var(--muted);cursor:pointer;padding:0 4px}
+.dr-desc{margin:0;font-size:14px;line-height:1.6;color:#33405A;overflow-wrap:anywhere}
+.dr-old{font-size:13px;background:#FFF4E5;color:#5B3A00;border-radius:6px;padding:8px 10px}
+.drawer :global(.lnk){font:inherit;background:none;border:0;padding:0;color:var(--navy);text-decoration:underline;cursor:pointer}
+.dr-props{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 10px;font-size:13px;margin:0}
+.dr-props :global(dt){color:var(--muted)} .dr-props :global(dd){margin:0;overflow-wrap:anywhere;min-width:0}
+.dr-lin :global(.lh){font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.dr-lin :global(ol){margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 0;font-family:var(--mono);font-size:13px}
+.dr-lin :global(li+li)::before{content:"→";margin:0 6px;color:var(--muted)}
+.dr-act{display:flex;gap:8px;flex-wrap:wrap}
+.dr-act :global(a){font-size:14px;padding:9px 14px;border-radius:6px;text-decoration:none}
+.dr-act :global(.b1){font-weight:700;color:#fff;background:var(--navy)}
+.dr-act :global(.b2){font-weight:500;color:var(--navy);border:1px solid var(--navy);padding:8px 14px}
+@media (min-width:1101px){ :global(body.dr-open) .main{padding-right:356px} }
+@media (max-width:1100px) and (min-width:721px){ .cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:720px){
+  .body{flex-direction:column;align-items:stretch;gap:12px;padding-top:12px}
+  .side{position:static;flex:none;width:100%;max-height:none;overflow:visible}
+  .fbtn{display:inline-flex;gap:4px;align-items:center;font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer;flex:0 0 auto}
+  .fsheet{display:none;position:fixed;left:0;right:0;bottom:0;max-height:75vh;overflow:auto;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(14,52,113,.15);padding:16px;margin:0;z-index:40}
+  .fsheet.open{display:flex}
+  .sheet-h{display:flex;justify-content:space-between;align-items:center}
+  .cards{grid-template-columns:1fr 1fr;gap:10px}
+  .cb{padding:10px} .cb b{font-size:14px}
+  .drawer{inset:0;top:0;right:0;width:auto;max-height:none;border-radius:0;border:0}
+  .dr-prev{aspect-ratio:16/9}
+}
+</style>

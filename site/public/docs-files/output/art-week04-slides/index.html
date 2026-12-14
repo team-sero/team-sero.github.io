@@ -1,0 +1,313 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S.E.R.O 4주차 보고 · 멘토링</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--s:1} *{box-sizing:border-box} body{margin:0;background:#2a2e33;padding:24px 0}
+.frame{width:min(1200px,calc(100vw - 32px));aspect-ratio:16/9;margin:0 auto 24px;overflow:hidden;position:relative;border-radius:6px}
+.slide{width:1920px;height:1080px;transform-origin:0 0;position:absolute;left:0;top:0}
+.slide>section{width:1920px;height:1080px;position:relative}
+.slide p,.slide h1,.slide h2,.slide h3,.slide ul{margin:0}
+.arw{font-size:34px;line-height:1;flex:none} .ico{display:inline-flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;flex:none}
+</style></head><body>
+<div class="frame"><div class="slide"><section id="cover" style="background:#14181c; color:#f2f2ef; font-family:Inter, sans-serif; padding:128px; display:flex; flex-direction:column; justify-content:space-between">
+  <div style="display:flex; align-items:center; gap:16px">
+    <span class="shp" style="width:16px; height:16px; background:#1f7a6c;border-radius:4px;display:inline-block"></span>
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:28px; color:#8a9199; letter-spacing:2px">인공지능종합설계 · TEAM S.E.R.O</p>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:28px">
+    <h1 style="font-size:120px; font-weight:800; line-height:1; letter-spacing:-2px">S.E.R.O</h1>
+    <h2 style="font-size:44px; font-weight:400; color:#c7ccd1">4주차 보고자료 · 멘토링</h2>
+  </div>
+  <div style="display:flex; justify-content:space-between; align-items:flex-end">
+    <p style="font-size:28px; color:#8a9199">김성언 · 김재걸 · 조윤재</p>
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#5b6167">2026.09</p>
+  </div>
+  
+</section>
+</div></div><div class="frame"><div class="slide"><section id="background" style="background:#f6f6f3; color:#1a1d21; font-family:Inter, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:56px">
+  <div style="display:flex; flex-direction:column; gap:12px">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">01</p>
+    <h2 style="font-size:64px; font-weight:700; line-height:1.1">프로젝트 진행 배경</h2>
+  </div>
+  <div style="display:flex; gap:32px; flex:1">
+    <div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#ffffff; padding:40px; border-radius:20px; border:1px solid #e2e4e0; justify-content:space-between">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#8a9199">STEP 1</p>
+      <h3 style="font-size:34px; font-weight:600; line-height:1.3">기존 제조 AI 프로젝트 구상</h3>
+      <p style="font-size:26px; color:#5b6167; line-height:1.5">Self-Evolving Factory AI 컨셉으로 시작, 기업 컨택 시도</p>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#ffffff; padding:40px; border-radius:20px; border:1px solid #e2e4e0; justify-content:space-between">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#e2572b">STEP 2</p>
+      <h3 style="font-size:34px; font-weight:600; line-height:1.3">프로젝트 방향 재검토</h3>
+      <p style="font-size:26px; color:#5b6167; line-height:1.5">공모전 서류 심사 결과에 따라 적용 도메인을 원점에서 재검토</p>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#14181c; padding:40px; border-radius:20px; justify-content:space-between">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#3fa895">STEP 3</p>
+      <h3 style="font-size:34px; font-weight:600; line-height:1.3; color:#f2f2ef">SRE 운영 자동화로 전환 검토</h3>
+      <p style="font-size:26px; color:#a8afb5; line-height:1.5">제조 SMT 라인 → 클라우드/SRE 운영 도메인으로 전환 논의</p>
+    </div>
+  </div>
+  <p style="position:absolute; left:128px; bottom:64px; font-size:24px; color:#9aa0a6">S.E.R.O · 4주차 보고</p>
+  
+</section>
+</div></div><div class="frame"><div class="slide"><section id="domain-compare" style="background:#f6f6f3; color:#1a1d21; font-family:Inter, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:44px">
+  <div style="display:flex; flex-direction:column; gap:12px">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">02</p>
+    <h2 style="font-size:64px; font-weight:700; line-height:1.1">후보 도메인 비교 및 SRE 선정 이유</h2>
+  </div>
+  <table style="width:1664px; border-collapse:collapse; font-size:28px">
+    <tr>
+      <th style="text-align:left; padding:20px 24px; border-bottom:2px solid #1a1d21; color:#5b6167; font-weight:600; font-size:24px">기준</th>
+      <th style="text-align:left; padding:20px 24px; border-bottom:2px solid #1a1d21; color:#5b6167; font-weight:600; font-size:24px">Cloud / SRE</th>
+      <th style="text-align:left; padding:20px 24px; border-bottom:2px solid #1a1d21; color:#5b6167; font-weight:600; font-size:24px">보안 관제</th>
+      <th style="text-align:left; padding:20px 24px; border-bottom:2px solid #1a1d21; color:#5b6167; font-weight:600; font-size:24px">건물 설비</th>
+    </tr>
+    <tr>
+      <td style="padding:22px 24px; border-bottom:1px solid #e2e4e0; font-weight:600">데이터 확보</td>
+      <td style="padding:22px 24px; border-bottom:1px solid #e2e4e0; color:#1f7a6c; font-weight:600">공개 데이터 풍부</td>
+      <td style="padding:22px 24px; border-bottom:1px solid #e2e4e0; color:#5b6167">데이터는 있으나 실무 이해 부족</td>
+      <td style="padding:22px 24px; border-bottom:1px solid #e2e4e0; color:#5b6167">정비 기록 직접 작성 필요</td>
+    </tr>
+    <tr>
+      <td style="padding:22px 24px; border-bottom:1px solid #e2e4e0; font-weight:600">장애 재현</td>
+      <td style="padding:22px 24px; border-bottom:1px solid #e2e4e0; color:#1f7a6c; font-weight:600">온라인상 재현 가능</td>
+      <td style="padding:22px 24px; border-bottom:1px solid #e2e4e0; color:#5b6167">재현 가능하나 판단 근거 약함</td>
+      <td style="padding:22px 24px; border-bottom:1px solid #e2e4e0; color:#5b6167">실물 장비 없이 시연 어려움</td>
+    </tr>
+    <tr>
+      <td style="padding:22px 24px; font-weight:600">실제 조치 가능성</td>
+      <td style="padding:22px 24px; color:#1f7a6c; font-weight:600">스크립트로 실제 실행 가능</td>
+      <td style="padding:22px 24px; color:#5b6167">차단은 승인 대기 · 제한적</td>
+      <td style="padding:22px 24px; color:#5b6167">점검 Task 생성 수준</td>
+    </tr>
+  </table>
+  <div style="display:flex; align-items:center; gap:24px; background:#14181c; padding:32px 40px; border-radius:16px">
+    <span class="ico" style="width:36px; height:36px; color:#3fa895">✓</span>
+    <p style="font-size:30px; color:#f2f2ef">데이터 확보 · 장애 재현 · 실제 조치 가능성 모두에서 <b style="color:#3fa895">Cloud / SRE</b>가 가장 안전한 1순위 후보로 선정됨</p>
+  </div>
+  <p style="position:absolute; left:128px; bottom:64px; font-size:24px; color:#9aa0a6">S.E.R.O · 4주차 보고</p>
+  
+</section>
+</div></div><div class="frame"><div class="slide"><section id="problem" style="background:#f6f6f3; color:#1a1d21; font-family:Inter, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+  <div style="display:flex; flex-direction:column; gap:12px">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">03</p>
+    <h2 style="font-size:64px; font-weight:700; line-height:1.1">SRE 운영 환경의 문제 정의</h2>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:20px">
+    <div style="display:flex; align-items:center; gap:28px; background:#ffffff; padding:32px 40px; border-radius:16px; border:1px solid #e2e4e0">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:32px; color:#1f7a6c; width:60px">01</p>
+      <p style="font-size:30px; line-height:1.4">Alert 발생 후 온콜 엔지니어가 Runbook을 찾아 <b>수동으로 대응</b></p>
+    </div>
+    <div style="display:flex; align-items:center; gap:28px; background:#ffffff; padding:32px 40px; border-radius:16px; border:1px solid #e2e4e0">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:32px; color:#1f7a6c; width:60px">02</p>
+      <p style="font-size:30px; line-height:1.4">Metric · Log · Trace가 <b>여러 도구에 분산</b>되어 있음</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:28px; background:#ffffff; padding:32px 40px; border-radius:16px; border:1px solid #e2e4e0">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:32px; color:#1f7a6c; width:60px">03</p>
+      <p style="font-size:30px; line-height:1.4">운영 경험과 조치 결과가 <b>재사용 가능한 형태로 축적되지 않음</b></p>
+    </div>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:16px; background:#14181c; padding:44px 48px; border-radius:20px">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#e2572b">핵심 질문</p>
+    <h3 style="font-size:38px; font-weight:600; color:#f2f2ef; line-height:1.4">Runbook이 이미 존재하는데도 장애 대응 자동화가 어려운 이유는 무엇인가?</h3>
+  </div>
+  <p style="position:absolute; left:128px; bottom:64px; font-size:24px; color:#9aa0a6">S.E.R.O · 4주차 보고</p>
+  
+</section>
+</div></div><div class="frame"><div class="slide"><section id="goal-users" style="background:#f6f6f3; color:#1a1d21; font-family:Inter, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+  <div style="display:flex; flex-direction:column; gap:12px">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">04</p>
+    <h2 style="font-size:64px; font-weight:700; line-height:1.1">프로젝트 목표 및 대상 사용자</h2>
+  </div>
+  <div style="display:flex; gap:32px; flex:1">
+    <div style="flex:1; display:flex; flex-direction:column; gap:24px; background:#ffffff; padding:48px; border-radius:20px; border:1px solid #e2e4e0">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#5b6167">대상 사용자</p>
+      <h3 style="font-size:36px; font-weight:600; line-height:1.4">Runbook은 있지만<br>실행은 수동인 조직</h3>
+      <hr style="border:none; border-top:1px solid #e2e4e0">
+      <p style="font-size:28px; color:#3a3f45; line-height:1.5">전담 SRE 없이 개발자가 운영을 병행하는 환경</p>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; gap:24px; background:#14181c; padding:48px; border-radius:20px; justify-content:center">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#3fa895">프로젝트 목표</p>
+      <h3 style="font-size:38px; font-weight:600; color:#f2f2ef; line-height:1.5">Runbook과 운영 도구를 연결해<br>조사 · 판단 · 조치 · 검증을<br>지원하는 SRE 장애 대응 시스템</h3>
+    </div>
+  </div>
+  <p style="position:absolute; left:128px; bottom:64px; font-size:24px; color:#9aa0a6">S.E.R.O · 4주차 보고</p>
+  
+</section>
+</div></div><div class="frame"><div class="slide"><section id="workflow" style="background:#f6f6f3; color:#1a1d21; font-family:Inter, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:40px">
+  <div style="display:flex; flex-direction:column; gap:12px">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">05</p>
+    <h2 style="font-size:64px; font-weight:700; line-height:1.1">핵심 개념 및 예상 워크플로우</h2>
+  </div>
+  <div style="display:flex; gap:16px">
+    <div style="flex:1; text-align:center; background:#ffffff; padding:20px; border-radius:14px; border:1px solid #e2e4e0"><p style="font-size:26px; font-weight:600">Runbook</p></div>
+    <div style="flex:1; text-align:center; background:#ffffff; padding:20px; border-radius:14px; border:1px solid #e2e4e0"><p style="font-size:26px; font-weight:600">RCA</p></div>
+    <div style="flex:1; text-align:center; background:#ffffff; padding:20px; border-radius:14px; border:1px solid #e2e4e0"><p style="font-size:26px; font-weight:600">Skill</p></div>
+    <div style="flex:1; text-align:center; background:#ffffff; padding:20px; border-radius:14px; border:1px solid #e2e4e0"><p style="font-size:26px; font-weight:600">Action</p></div>
+    <div style="flex:1.4; text-align:center; background:#ffffff; padding:20px; border-radius:14px; border:1px solid #e2e4e0"><p style="font-size:26px; font-weight:600">에스컬레이션 · Runbook 갱신</p></div>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:16px; flex:1; justify-content:center">
+    <div style="display:flex; align-items:center; gap:14px">
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:10px; background:#14181c; padding:26px 12px; border-radius:14px"><p style="font-family:'IBM Plex Mono', monospace; font-size:22px; color:#e2572b">1</p><p style="font-size:26px; color:#f2f2ef; font-weight:600">Alert</p></div>
+      <span class="arw" style="color:#9aa0a6">→</span>
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:10px; background:#ffffff; padding:26px 12px; border-radius:14px; border:1px solid #e2e4e0"><p style="font-family:'IBM Plex Mono', monospace; font-size:22px; color:#8a9199">2</p><p style="font-size:26px; font-weight:600">Runbook 선택</p></div>
+      <span class="arw" style="color:#9aa0a6">→</span>
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:10px; background:#ffffff; padding:26px 12px; border-radius:14px; border:1px solid #e2e4e0"><p style="font-family:'IBM Plex Mono', monospace; font-size:22px; color:#8a9199">3</p><p style="font-size:26px; font-weight:600">운영 데이터 조회</p></div>
+      <span class="arw" style="color:#9aa0a6">→</span>
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:10px; background:#ffffff; padding:26px 12px; border-radius:14px; border:1px solid #e2e4e0"><p style="font-family:'IBM Plex Mono', monospace; font-size:22px; color:#8a9199">4</p><p style="font-size:26px; font-weight:600">RCA</p></div>
+    </div>
+    <div style="display:flex; justify-content:center">
+      <span class="arw" style="color:#1f7a6c">↓</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:14px">
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:10px; background:#ffffff; padding:26px 12px; border-radius:14px; border:1px solid #e2e4e0"><p style="font-family:'IBM Plex Mono', monospace; font-size:22px; color:#8a9199">5</p><p style="font-size:26px; font-weight:600">Skill 선택</p></div>
+      <span class="arw" style="color:#9aa0a6">→</span>
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:10px; background:#ffffff; padding:26px 12px; border-radius:14px; border:1px solid #e2e4e0"><p style="font-family:'IBM Plex Mono', monospace; font-size:22px; color:#8a9199">6</p><p style="font-size:26px; font-weight:600">조치</p></div>
+      <span class="arw" style="color:#9aa0a6">→</span>
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:10px; background:#ffffff; padding:26px 12px; border-radius:14px; border:1px solid #e2e4e0"><p style="font-family:'IBM Plex Mono', monospace; font-size:22px; color:#8a9199">7</p><p style="font-size:26px; font-weight:600">검증</p></div>
+      <span class="arw" style="color:#9aa0a6">→</span>
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:10px; background:#1f7a6c; padding:26px 12px; border-radius:14px"><p style="font-family:'IBM Plex Mono', monospace; font-size:22px; color:#d8f0ea">8</p><p style="font-size:26px; color:#ffffff; font-weight:600">보고</p></div>
+    </div>
+  </div>
+  <p style="position:absolute; left:128px; bottom:64px; font-size:24px; color:#9aa0a6">S.E.R.O · 4주차 보고</p>
+  
+</section>
+</div></div><div class="frame"><div class="slide"><section id="skill-direction" style="background:#f6f6f3; color:#1a1d21; font-family:Inter, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:44px">
+  <div style="display:flex; flex-direction:column; gap:12px">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">06</p>
+    <h2 style="font-size:64px; font-weight:700; line-height:1.1">Skill 적용 방향</h2>
+  </div>
+  <div style="display:flex; align-items:center; gap:24px; background:#14181c; padding:36px 44px; border-radius:20px">
+    <span class="shp" style="width:14px; height:14px; background:#3fa895;border-radius:4px;display:inline-block"></span>
+    <p style="font-size:32px; color:#f2f2ef; line-height:1.5">Runbook의 대응 절차를 <b style="color:#3fa895">실행 가능한 Skill</b> 형태로 구조화한다</p>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:16px">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#5b6167">Skill이 담당할 후보 기능</p>
+    <div style="display:flex; gap:20px">
+      <div style="flex:1; background:#ffffff; padding:28px 20px; border-radius:16px; border:1px solid #e2e4e0; display:flex; flex-direction:column; gap:10px"><p style="font-size:24px; color:#8a9199">01</p><p style="font-size:26px; font-weight:600; line-height:1.4">Metric · Log<br>Trace 조회</p></div>
+      <div style="flex:1; background:#ffffff; padding:28px 20px; border-radius:16px; border:1px solid #e2e4e0; display:flex; flex-direction:column; gap:10px"><p style="font-size:24px; color:#8a9199">02</p><p style="font-size:26px; font-weight:600; line-height:1.4">원인 판단<br>지원</p></div>
+      <div style="flex:1; background:#ffffff; padding:28px 20px; border-radius:16px; border:1px solid #e2e4e0; display:flex; flex-direction:column; gap:10px"><p style="font-size:24px; color:#8a9199">03</p><p style="font-size:26px; font-weight:600; line-height:1.4">허용된 조치<br>실행</p></div>
+      <div style="flex:1; background:#ffffff; padding:28px 20px; border-radius:16px; border:1px solid #e2e4e0; display:flex; flex-direction:column; gap:10px"><p style="font-size:24px; color:#8a9199">04</p><p style="font-size:26px; font-weight:600; line-height:1.4">에스컬레이션</p></div>
+      <div style="flex:1; background:#ffffff; padding:28px 20px; border-radius:16px; border:1px solid #e2e4e0; display:flex; flex-direction:column; gap:10px"><p style="font-size:24px; color:#8a9199">05</p><p style="font-size:26px; font-weight:600; line-height:1.4">조치 결과<br>검증</p></div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; gap:20px">
+    <span class="ico" style="width:32px; height:32px; color:#1f7a6c">↗</span>
+    <p style="font-size:28px; color:#3a3f45">이 과정을 통해 <b>Runbook 개선</b>과 <b>Skill 축적</b>의 가능성을 함께 확보</p>
+  </div>
+  <p style="position:absolute; left:128px; bottom:64px; font-size:24px; color:#9aa0a6">S.E.R.O · 4주차 보고</p>
+  
+</section>
+</div></div><div class="frame"><div class="slide"><section id="demo-data" style="background:#f6f6f3; color:#1a1d21; font-family:Inter, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:44px">
+  <div style="display:flex; flex-direction:column; gap:12px">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">07</p>
+    <h2 style="font-size:64px; font-weight:700; line-height:1.1">시연 및 데이터 확보 계획</h2>
+  </div>
+  <div style="display:flex; gap:32px">
+    <div style="flex:1; display:flex; flex-direction:column; gap:14px; background:#ffffff; padding:36px; border-radius:20px; border:1px solid #e2e4e0">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">TESTBED</p>
+      <h3 style="font-size:32px; font-weight:600">OpenTelemetry Demo</h3>
+      <p style="font-size:26px; color:#5b6167; line-height:1.5">가상 전자상거래 마이크로서비스 환경을 활용</p>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; gap:14px; background:#ffffff; padding:36px; border-radius:20px; border:1px solid #e2e4e0">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">DATA</p>
+      <h3 style="font-size:32px; font-weight:600">Alert · Metric · Log · Trace 수집</h3>
+      <p style="font-size:26px; color:#5b6167; line-height:1.5">Feature Flag를 이용해 장애 상황을 의도적으로 재현</p>
+    </div>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:16px; flex:1">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#5b6167">검토할 데모 시나리오 후보</p>
+    <div style="display:flex; gap:20px; flex:1">
+      <div style="flex:1; background:#14181c; padding:32px 28px; border-radius:16px; display:flex; flex-direction:column; justify-content:space-between"><span class="ico" style="width:32px; height:32px; color:#3fa895">▣</span><p style="font-size:28px; color:#f2f2ef; font-weight:600; line-height:1.4">서비스<br>CPU 과부하</p></div>
+      <div style="flex:1; background:#14181c; padding:32px 28px; border-radius:16px; display:flex; flex-direction:column; justify-content:space-between"><span class="ico" style="width:32px; height:32px; color:#3fa895">⌁</span><p style="font-size:28px; color:#f2f2ef; font-weight:600; line-height:1.4">연결 실패</p></div>
+      <div style="flex:1; background:#14181c; padding:32px 28px; border-radius:16px; display:flex; flex-direction:column; justify-content:space-between"><span class="ico" style="width:32px; height:32px; color:#3fa895">◫</span><p style="font-size:28px; color:#f2f2ef; font-weight:600; line-height:1.4">메모리 누수</p></div>
+      <div style="flex:1; background:#14181c; padding:32px 28px; border-radius:16px; display:flex; flex-direction:column; justify-content:space-between"><span class="ico" style="width:32px; height:32px; color:#3fa895">◧</span><p style="font-size:28px; color:#f2f2ef; font-weight:600; line-height:1.4">Cart · Payment<br>기능 장애</p></div>
+    </div>
+  </div>
+  <p style="position:absolute; left:128px; bottom:64px; font-size:24px; color:#9aa0a6">S.E.R.O · 4주차 보고</p>
+  
+</section>
+</div></div><div class="frame"><div class="slide"><section id="progress" style="background:#f6f6f3; color:#1a1d21; font-family:Inter, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:44px">
+  <div style="display:flex; flex-direction:column; gap:12px">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">08</p>
+    <h2 style="font-size:64px; font-weight:700; line-height:1.1">현재까지 진행 상황</h2>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:4px; flex:1">
+    <div style="display:flex; align-items:center; gap:24px; padding:26px 8px; border-bottom:1px solid #e2e4e0">
+      <span class="ico" style="width:30px; height:30px; color:#1f7a6c">✓</span>
+      <p style="font-size:30px">SRE 적용 가능성 조사, 후보 도메인 비교</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:24px; padding:26px 8px; border-bottom:1px solid #e2e4e0">
+      <span class="ico" style="width:30px; height:30px; color:#1f7a6c">✓</span>
+      <p style="font-size:30px">관련 오픈소스와 연구 사례 탐색</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:24px; padding:26px 8px; border-bottom:1px solid #e2e4e0">
+      <span class="ico" style="width:30px; height:30px; color:#1f7a6c">✓</span>
+      <p style="font-size:30px">OpenTelemetry Demo 테스트베드 검토</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:24px; padding:26px 8px; border-bottom:1px solid #e2e4e0">
+      <span class="ico" style="width:30px; height:30px; color:#1f7a6c">✓</span>
+      <p style="font-size:30px">Runbook · RCA · Skill · Action 관계 정리</p>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; gap:24px; background:#14181c; padding:32px 40px; border-radius:16px">
+    <span class="ico" style="width:32px; height:32px; color:#e2572b">i</span>
+    <p style="font-size:30px; color:#f2f2ef">현재는 <b style="color:#e2572b">조사 및 설계 단계</b>이며, 실제 구현은 아직 시작하지 않음</p>
+  </div>
+  <p style="position:absolute; left:128px; bottom:64px; font-size:24px; color:#9aa0a6">S.E.R.O · 4주차 보고</p>
+  
+</section>
+</div></div><div class="frame"><div class="slide"><section id="next-week" style="background:#f6f6f3; color:#1a1d21; font-family:Inter, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:36px">
+  <div style="display:flex; flex-direction:column; gap:12px">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">09</p>
+    <h2 style="font-size:56px; font-weight:700; line-height:1.1">다음 주 조사 및 설계 계획</h2>
+  </div>
+  <div style="display:flex; gap:24px; flex:1">
+    <div style="flex:1; display:flex; flex-direction:column; gap:18px; background:#ffffff; padding:36px 32px; border-radius:20px; border:1px solid #e2e4e0">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">조윤재</p>
+      <ul style="font-size:25px; line-height:1.6; padding-left:26px; color:#2a2e33">
+        <li>Runbook 기반 SRE 운영 환경 조사</li>
+        <li>실제 장애 대응 과정과 Skill 적용 가능성 분석</li>
+      </ul>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; gap:18px; background:#ffffff; padding:36px 32px; border-radius:20px; border:1px solid #e2e4e0">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">김재걸</p>
+      <ul style="font-size:25px; line-height:1.6; padding-left:26px; color:#2a2e33">
+        <li>Skill로 처리 가능한 장애 유형 조사</li>
+        <li>Runbook 개선 · 조치 · 에스컬레이션 방식 정리</li>
+        <li>인프라 장애 시나리오 후보 구체화</li>
+      </ul>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; gap:18px; background:#ffffff; padding:36px 32px; border-radius:20px; border:1px solid #e2e4e0">
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#1f7a6c">김성언</p>
+      <ul style="font-size:25px; line-height:1.6; padding-left:26px; color:#2a2e33">
+        <li>SRE 기본 지식 및 운영 프로세스 학습</li>
+        <li>실제 Runbook 예시 조사 · 정리</li>
+      </ul>
+    </div>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:14px; background:#14181c; padding:32px 36px; border-radius:20px">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:22px; color:#3fa895">공통</p>
+    <p style="font-size:24px; color:#e6e8e6; line-height:1.7">Runbook 기반 대응이 완전히 자동화되지 않은 이유 조사 · 관련 오픈소스 탐색 · 활용 가능한 데이터 확인 · 데모 시나리오 확정 · Alert 및 Metric·Log·Trace 입력 정의 · 핵심 모듈의 기능·입출력·장단점 구체화</p>
+  </div>
+  <p style="position:absolute; left:128px; bottom:64px; font-size:24px; color:#9aa0a6">S.E.R.O · 4주차 보고</p>
+  
+</section>
+</div></div><div class="frame"><div class="slide"><section id="wrapup" style="background:#14181c; color:#f2f2ef; font-family:Inter, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+  <div style="display:flex; flex-direction:column; gap:12px">
+    <p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#3fa895">마무리</p>
+    <h2 style="font-size:60px; font-weight:700; line-height:1.2">다음 미팅까지의 목표</h2>
+  </div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; flex:1">
+    <div style="display:flex; align-items:center; gap:20px; background:#1c2126; padding:30px 32px; border-radius:16px"><p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#3fa895">1</p><p style="font-size:27px">장애 시나리오 하나 확정</p></div>
+    <div style="display:flex; align-items:center; gap:20px; background:#1c2126; padding:30px 32px; border-radius:16px"><p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#3fa895">2</p><p style="font-size:27px">실제 Runbook 한 개 확보 또는 작성</p></div>
+    <div style="display:flex; align-items:center; gap:20px; background:#1c2126; padding:30px 32px; border-radius:16px"><p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#3fa895">3</p><p style="font-size:27px">Alert와 관측 데이터 정의</p></div>
+    <div style="display:flex; align-items:center; gap:20px; background:#1c2126; padding:30px 32px; border-radius:16px"><p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#3fa895">4</p><p style="font-size:27px">Skill 스키마 초안 작성</p></div>
+    <div style="display:flex; align-items:center; gap:20px; background:#1c2126; padding:30px 32px; border-radius:16px"><p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#3fa895">5</p><p style="font-size:27px">모듈별 입력 · 출력 확정</p></div>
+    <div style="display:flex; align-items:center; gap:20px; background:#1f7a6c; padding:30px 32px; border-radius:16px"><p style="font-family:'IBM Plex Mono', monospace; font-size:24px; color:#d8f0ea">6</p><p style="font-size:27px; font-weight:600">최소 기능 PoC 구현 착수</p></div>
+  </div>
+  <p style="position:absolute; left:128px; bottom:64px; font-size:24px; color:#6b7178">S.E.R.O · 4주차 보고 · 감사합니다</p>
+  
+</section>
+</div></div>
+<script>function fit(){document.querySelectorAll('.frame').forEach(f=>{f.firstElementChild.style.transform='scale('+(f.clientWidth/1920)+')'})}addEventListener('resize',fit);fit();</script>
+</body></html>

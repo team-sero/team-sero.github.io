@@ -1,0 +1,420 @@
+{
+ "_설명": "문서 > 결과 탭의 수치. 값은 이 파일 한 곳에만 둔다(홈 결과 요약·계산기도 여기서 읽음). 모든 값에 source 를 붙이고, 원자료에서 확인 못 한 값은 check 에 적는다.",
+ "sources": {
+  "notion-exp": {
+   "label": "노션 「실험 정리」 1~4절 (2026-12-08)",
+   "doc": "exp-notion-summary"
+  },
+  "eval1-rounds": {
+   "label": "1차 개선 — 차수별 정답률과 토큰 (12-02)",
+   "doc": "eval1-rounds"
+  },
+  "eval1-method": {
+   "label": "1차 개선 — 전략 평가 방법",
+   "doc": "eval1-method"
+  },
+  "poster-t1": {
+   "label": "캡스톤 포스터 표 1 (최종 제출본)",
+   "doc": null
+  },
+  "skill-readme": {
+   "label": "sero-agent eval/skill-comparison/README.md (main #116)",
+   "doc": "exp-skill-on-off"
+  },
+  "notion-list": {
+   "label": "노션 「실험 · 문서 · 산출물 전체 목록」 (2026-12-08)",
+   "doc": null
+  },
+  "e1": {
+   "label": "docs/experiments/e1-result.md",
+   "doc": "exp-e1"
+  },
+  "collect": {
+   "label": "docs/devlog/collect-efficiency.md",
+   "doc": "exp-collect-efficiency"
+  },
+  "democli": {
+   "label": "docs/devlog/demo-cli-e2e.md",
+   "doc": "exp-demo-cli-e2e"
+  },
+  "pr119": {
+   "label": "sero-agent #119 (12-03 병합)",
+   "doc": null
+  }
+ },
+ "headline": {
+  "caption": "최종 구성 '단일 + Skill + 맥락 관리' · 28건 (포스터 표 1)",
+  "tiles": [
+   {
+    "value": "73%",
+    "label": "원인 정답률",
+    "detail": "28건",
+    "source": "poster-t1"
+   },
+   {
+    "value": "54%",
+    "label": "조치 정답률",
+    "detail": "28건",
+    "source": "poster-t1"
+   },
+   {
+    "value": "10.9K",
+    "label": "실행당 토큰",
+    "detail": "포스터 표 1",
+    "source": "poster-t1"
+   },
+   {
+    "value": "17초",
+    "label": "조사 시간",
+    "detail": "포스터 표 1",
+    "source": "poster-t1"
+   }
+  ]
+ },
+ "table1": {
+  "caption": "표 1. 조사 구성 비교 (28건, 포스터 표 1)",
+  "columns": [
+   "구성",
+   "원인",
+   "조치",
+   "실행당 토큰",
+   "시간"
+  ],
+  "rows": [
+   {
+    "name": "다중 에이전트",
+    "run": "8차 멀티",
+    "cause": "68%",
+    "action": "54%",
+    "tokens": "91.5K",
+    "tokensK": 91.5,
+    "time": "60초",
+    "timeS": 60
+   },
+   {
+    "name": "단일 에이전트",
+    "run": "8차 싱글",
+    "cause": "71%",
+    "action": "50%",
+    "tokens": "41.2K",
+    "tokensK": 41.2,
+    "time": "53초",
+    "timeS": 53
+   },
+   {
+    "name": "단일 + Skill",
+    "run": "8차 auto + C11",
+    "cause": "71%",
+    "action": "54%",
+    "tokens": "25.9K",
+    "tokensK": 25.9,
+    "time": "38초",
+    "timeS": 38
+   },
+   {
+    "name": "단일 + Skill + 맥락 관리",
+    "run": "최종 구성",
+    "cause": "73%",
+    "action": "54%",
+    "tokens": "10.9K",
+    "tokensK": 10.9,
+    "time": "17초",
+    "timeS": 17,
+    "highlight": true
+   }
+  ],
+  "note": "앞 세 행의 정답률과 토큰은 8차 원자료(아래 표)와 같습니다. 실행당 토큰 = 총 토큰 ÷ 28.",
+  "sources": [
+   "poster-t1",
+   "eval1-rounds",
+   "notion-exp"
+  ]
+ },
+ "round8": {
+  "caption": "8차 원자료 (14칸 × 2번 = 28실행)",
+  "columns": [
+   "판",
+   "원인",
+   "조치",
+   "총 토큰",
+   "실행당"
+  ],
+  "rows": [
+   [
+    "auto",
+    "68% (19/28)",
+    "54% (15/28)",
+    "74.6만",
+    "26.6K*"
+   ],
+   [
+    "auto + C11 (지금 main 기본)",
+    "71% (20/28)",
+    "54% (15/28)",
+    "72.4만",
+    "25.9K"
+   ],
+   [
+    "싱글",
+    "71% (20/28)",
+    "50% (14/28)",
+    "115.4만",
+    "41.2K"
+   ],
+   [
+    "싱글 + C11",
+    "71% (20/28)",
+    "39% (11/28)",
+    "102.4만",
+    "36.6K*"
+   ],
+   [
+    "멀티",
+    "68% (19/28)",
+    "54% (15/28)",
+    "256.3만",
+    "91.5K"
+   ]
+  ],
+  "note": "* 표는 이 사이트에서 총 토큰 ÷ 28 로 계산한 값입니다.",
+  "sources": [
+   "eval1-rounds",
+   "notion-exp"
+  ]
+ },
+ "baseline": {
+  "caption": "기준선 (11-29, 14실행)",
+  "columns": [
+   "판",
+   "원인",
+   "조치",
+   "총 토큰"
+  ],
+  "rows": [
+   [
+    "auto",
+    "71% (10/14)",
+    "57% (8/14)",
+    "38.2만"
+   ],
+   [
+    "싱글",
+    "64% (9/14)",
+    "50% (7/14)",
+    "55.1만"
+   ],
+   [
+    "멀티",
+    "71% (10/14)",
+    "50% (7/14)",
+    "132.3만"
+   ]
+  ],
+  "sources": [
+   "eval1-rounds",
+   "notion-exp"
+  ]
+ },
+ "skill": {
+  "title": "Skill ON/OFF 비교",
+  "runs": 10,
+  "off": {
+   "timeS": 48.92,
+   "tokensK": 137.16
+  },
+  "on": {
+   "timeS": 38.17,
+   "tokensK": 76.03
+  },
+  "tokenKind": "평균 입력 토큰",
+  "caveat": "CPU 장애 1건을 저장한 조회 응답으로 재생한 조사 단계의 값입니다. OFF 쪽에 환경 오류와 예산 초과가 섞여 있어 전체 복구 속도로 읽지 않습니다.",
+  "source": "skill-readme"
+ },
+ "experiments": [
+  {
+   "id": "prompt",
+   "date": "11-29 ~ 12-02",
+   "title": "프롬프트 전략 평가 (기준선 ~ 8차)",
+   "owner": "김재걸",
+   "line": "장애 칸 14개, 장애 109번, 채점 실행 566건. 전략 12개 모두 기각 → 12-03 기본을 단일 + C11 로(#119)",
+   "env": "AWS Lightsail 1대(vCPU 4, 16GB) k3s 단일 노드. order-api 2개 · Postgres · 결제 모의 서버(에이전트는 못 봄). 평시 부하 k6 주문 생성 10건/초 · 조회 4건/초. 모델 Sonnet 5.5, 단계 상한 12, 사건당 토큰 15만, 조치는 제안까지만",
+   "task": "장애 칸 14개 = 장애 7종 × 강도(CPU 과부하, 결제사 지연 · 오류, 설정 오류 배포, 새 버전 배포, 주문 피크, 컨테이너 재시작). 장애 한 번에 20~25분",
+   "method": "판 = 에이전트 설정 한 벌(auto · 싱글 · 멀티). 같은 장애를 여러 판이 동시에 조사하고, 전략을 켠 판을 대조 판과 짝지어 비교. 정답 파일은 커밋 · 서버 · 에이전트 이미지에서 뺌",
+   "metric": "원인 정답률(낸 원인이 칸의 원인 묶음 안이면 맞음), 조치 정답률(조치별 정답표와 같으면 맞음), 근거, 단계 한도, 실행당 토큰",
+   "result": "8차: auto + C11 원인 71% · 조치 54% · 72.4만 토큰, 멀티 68% · 54% · 256.3만 토큰. 기준선과 8차 표는 위 원자료",
+   "conclusion": "정답률은 비슷한데 멀티의 토큰이 약 3.5배. 12-03 조사 기본을 단일로, 단일 조사에 맥락 관리(C11)를 기본으로(main #119)",
+   "sources": [
+    "notion-exp",
+    "eval1-rounds",
+    "pr119"
+   ],
+   "docs": [
+    "exp-notion-summary",
+    "eval1-test-design",
+    "eval1-method",
+    "eval1-strategies",
+    "eval1-rounds",
+    "eval1-prompts",
+    "eval1-prompts-strategy",
+    "testbed-evals-criteria",
+    "testbed-evals-strategy"
+   ],
+   "blog": "single-over-multi"
+  },
+  {
+   "id": "inc1129",
+   "date": "11-30",
+   "title": "예시 사건 INC-20261129-001",
+   "owner": "조윤재",
+   "line": "알럿 → 사건 10초, 진단 약 1분, MTTR 8분 10초(승인 4분 지연 포함)",
+   "env": "공용 서버의 실제 CPU 장애",
+   "task": "발표 본편에서 따라가는 실제 장애 한 건을 알럿부터 복구까지",
+   "method": "웹 콘솔에서 사건 · 진단 · 승인 · 복구를 그대로 기록",
+   "metric": "알럿 → 사건, 진단까지, MTTR",
+   "result": "알럿 → 사건 10초, 진단 약 1분, MTTR 8분 10초(승인 4분 지연 포함)",
+   "conclusion": "콘솔 시나리오 A 와 대표 시연 영상이 이 사건을 따라갑니다",
+   "sources": [
+    "notion-list"
+   ],
+   "docs": [],
+   "console": "A"
+  },
+  {
+   "id": "server",
+   "date": "11-19 · 11-28",
+   "title": "공용 서버 실측 v1.2 · 정답 실측",
+   "owner": "김재걸",
+   "line": "실행 #1~#43, 채점 정답표 v1.0 의 근거",
+   "env": "공용 서버 sero-k3s",
+   "task": "장애 칸마다 실제로 걸어 보고, 칸마다 조치를 서버에 직접 넣어 무엇이 정답 조치인지 판정",
+   "method": "러너로 장애 실행, 조치 직접 적용",
+   "metric": "알럿 발생 여부, 조치별 판정",
+   "result": "실행 #1~#43(실측 결과 v1.2), 채점 정답표 v1.0",
+   "conclusion": "원문은 평가 정답과 이어지는 문서라 이 사이트에 올리지 않았습니다",
+   "sources": [
+    "notion-list"
+   ],
+   "docs": [
+    "testbed-evals-criteria"
+   ]
+  },
+  {
+   "id": "skill",
+   "date": "11-26",
+   "title": "Skill ON/OFF 비교",
+   "owner": "김성언",
+   "line": "각 10회. 조사 시간 48.92 → 38.17초(약 22%↓), 입력 토큰 137.16K → 76.03K(약 45%↓)",
+   "env": "실제 테스트베드의 CPU 장애 1건에서 저장한 조회 응답 35개를 재생(클러스터 없이). 모델 GPT-6 Luna(low), 단일 조사 엔진",
+   "task": "OrderApiCpuHigh(baemin/order-api) 조사 → 조치안 · 보류 · 인계 결론까지",
+   "method": "같은 런북 · 관측값 · 모델 · 도구로 스킬 ON 10회, OFF 10회. 시작 조건을 번갈아 배치. 실제 클러스터 변경 · 복구는 안 함",
+   "metric": "평균 조사 시간, 평균 입력 토큰(+ 1~5점 정성 평가 도구)",
+   "result": "조사 시간 48.92초 → 38.17초(약 22%↓), 입력 토큰 137.16K → 76.03K(약 45%↓)",
+   "conclusion": "스킬을 쓰면 조사가 짧고 싸진다. OFF 쪽에 환경 오류와 예산 초과가 섞여 있어 전체 복구 속도 개선으로 읽지 않는다",
+   "sources": [
+    "notion-exp",
+    "skill-readme"
+   ],
+   "docs": [
+    "exp-skill-on-off"
+   ],
+   "blog": "skill-on-off"
+  },
+  {
+   "id": "democli",
+   "date": "11-06",
+   "title": "demo-cli 실제 장애 E2E",
+   "owner": "조윤재",
+   "line": "단일 · 다중 모두 원인 규명부터 승인 · 증설 · 복구 확인까지 성공",
+   "env": "Linux k3d 실제 테스트베드, claude CLI sonnet, 우리 에이전트 경로(단일 · 다중)",
+   "task": "실제 CPU 알럿 한 건을 끝까지(원인 → 승인 → 증설 → 복구 확인)",
+   "method": "회차마다 막힌 곳을 고치고 다시 실행(2~11회차)",
+   "metric": "원인, 조치 제안, 승인 · 실행, 복구",
+   "result": "6회차(단일) · 9회차(다중) · 11회차(단일)에서 cpu_capacity_shortage → scale_out 4 → 사전 위임 승인 → 복구 성공",
+   "conclusion": "실제 장애에서 끝까지 도는 것을 확인. CLI 시연 영상으로 이어짐",
+   "sources": [
+    "notion-list",
+    "democli"
+   ],
+   "docs": [
+    "exp-demo-cli-e2e"
+   ],
+   "blog": "first-real-e2e"
+  },
+  {
+   "id": "collect",
+   "date": "11-05",
+   "title": "조회 묶기 (수집 효율)",
+   "owner": "조윤재",
+   "line": "LLM 호출 21 → 8, 원시 토큰 −57%, 비용 −33%, 중복 조회 6 → 0, 시간 144 → 87초 · 다중 경로 실험",
+   "env": "실제 테스트베드, claude CLI sonnet, 다중 에이전트 경로",
+   "task": "CPU 과부하 · 짧은 재시작 각 1건",
+   "method": "같은 알럿을 개선 전(네 가지 모두 끔)과 개선 후(스킬 레시피 선수집 · 이미 조회한 것 공유 · 한 단계 여러 조회 · 시작 하한 자르기)로 나란히 조사, 1회",
+   "metric": "통과, 원시 토큰, 예산 기준 비용, LLM 호출 수, 중복 조회, 규칙 위반, 시간",
+   "result": "CPU: LLM 호출 21 → 8, 원시 토큰 321,811 → 136,800(−57%), 비용 −33%, 중복 6 → 0, 규칙 위반 3 → 0, 시간 144 → 87초. 짧은 재시작도 비슷(원시 −55%, 비용 −31%). 둘 다 통과",
+   "conclusion": "비용을 키운 것은 데이터 양이 아니라 LLM 단계 수였다. 1회 측정이라 편차는 남는다. 다중이 기본에서 빠져 '다중 경로 실험'으로 표기",
+   "sources": [
+    "notion-exp",
+    "collect"
+   ],
+   "docs": [
+    "exp-collect-efficiency"
+   ],
+   "blog": "collect-batching"
+  },
+  {
+   "id": "e1",
+   "date": "10-28",
+   "title": "E1 '모름은 근거 아님' 규칙",
+   "owner": "조윤재",
+   "line": "규칙 있음 6/6($0.80), 규칙 뺌 3/6($0.90), 스킬 경로 6/6($0)",
+   "env": "k3d 실제 테스트베드, claude-sonnet-5-5(API)",
+   "task": "CPU 과부하 3회 + 짧은 재시작 3회(주입 6회)",
+   "method": "같은 사건을 세 변형이 동시 조사 — 규칙 있음 · 규칙 2개 뺌 · 스킬 경로. 가설은 실행 전에 고정",
+   "metric": "통과 수, 원인 일치율, '모름 근거' 사용 수, 단계 수, 비용",
+   "result": "규칙 있음 6/6($0.80) · 규칙 뺌 3/6(짧은 재시작 0/3, 모름 근거 1건, $0.90) · 스킬 경로 6/6($0)",
+   "conclusion": "두 규칙을 빼면 짧은 재시작 판정이 무너진다 → 규칙 유지. 스킬 경로는 LLM 비용 없이 같은 결과",
+   "sources": [
+    "notion-exp",
+    "e1"
+   ],
+   "docs": [
+    "exp-e1",
+    "exp-mvp-evidence"
+   ],
+   "blog": "rules-removed"
+  },
+  {
+   "id": "early",
+   "date": "10-10 ~ 10-28",
+   "title": "초기 검증 · 실측 13건",
+   "owner": "조윤재",
+   "line": "실제 LLM · kind 첫 검증(시험 990개), G-8 MVP 5/5, 실측 판정 실패 4종 수정 등",
+   "env": "시뮬레이터 · kind · k3d 로컬 테스트베드",
+   "task": "카드가 이어 붙을 때마다 실제 LLM · 실제 테스트베드에서 판정이 맞는지 확인",
+   "method": "sero-pm 실험 기록(시험 · 지표 · 문제 해결 · 조사)에 실행마다 남김",
+   "metric": "통과 수, 판정, 비용",
+   "result": "실제 LLM · kind 첫 검증 시험 990개 통과, 카드 22단 스택 분리 단계마다 통과(최종 1,080개), G-8 MVP 판정 두 경로 5/5, 실측에서만 드러난 판정 실패 4종 수정",
+   "conclusion": "결과 상세는 팀 지식 탭의 실험 기록을 그대로 둡니다",
+   "sources": [
+    "notion-list"
+   ],
+   "docs": [
+    "exp-verify-1010",
+    "report-g-8-mvp"
+   ],
+   "teamGroup": "실험 기록"
+  }
+ ],
+ "raw": {
+  "docs": [
+   "eval1-rounds",
+   "eval1-test-design",
+   "eval1-method",
+   "testbed-evals-criteria",
+   "testbed-evals-strategy",
+   "guide-eval",
+   "exp-skill-on-off",
+   "exp-notion-summary"
+  ]
+ }
+}

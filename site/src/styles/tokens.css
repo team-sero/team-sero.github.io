@@ -1,0 +1,22 @@
+/* 시안 Home-B(리포트 라이트) 기준 토큰 */
+:root{
+  --navy:#0E3471; --navy-2:#1F4FA0; --ink:#121A2C; --muted:#556079; --line:#DCE2EC;
+  --soft:#F2F5FA; --chip:#E6ECF7; --slot:#EEF2F8; --bg:#FFFFFF; --gray-bar:#B9C3D6;
+  --font:'Noto Sans KR',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --wrap:1200px; --gut:40px; --r:8px;
+}
+@media (max-width:720px){ :root{ --gut:16px } }
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6}
+a{color:var(--navy)} a:hover{color:var(--navy-2)}
+img{max-width:100%;height:auto}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:var(--gut);padding-right:var(--gut)}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:700;font-size:16px;padding:13px 22px;border-radius:6px;text-decoration:none;cursor:pointer;border:1px solid var(--navy)}
+.btn-primary{background:var(--navy);color:#fff} .btn-primary:hover{color:#fff;background:var(--navy-2)}
+.btn-ghost{background:#fff;color:var(--navy)}
+.chip{display:inline-block;font-size:13px;font-weight:500;color:var(--navy);background:var(--chip);padding:4px 12px;border-radius:999px}
+h1,h2,h3{line-height:1.25}
+:focus-visible{outline:3px solid var(--navy-2);outline-offset:2px}

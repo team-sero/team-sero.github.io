@@ -1,0 +1,88 @@
+---
+import "../styles/tokens.css";
+import { u } from "../lib/url";
+import { MENU } from "../lib/docnav";
+interface Props { title?: string; description?: string; active?: "features" | "blog" | "docs" | "home"; image?: string }
+const { title, description = "알럿이 오면 에이전트가 먼저 조사하고, 사람이 승인한 조치만 반영하고, 끝난 사건은 지식으로 쌓는 AI SRE 에이전트.", active, image = "figures/og.png" } = Astro.props;
+const full = title ? `${title} · S.E.R.O` : "S.E.R.O · AI SRE 에이전트";
+const nav = [["features", "기능", "features/"], ["blog", "블로그", "blog/"], ["docs", "문서", "docs/"]] as const;
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={new URL(u(image), Astro.site).href} />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" />
+  <slot name="head" />
+</head>
+<body>
+  <header class="sh">
+    <div class="wrap sh-in">
+      <a class="logo" href={u("/")}>S.E.R.O</a>
+      <nav aria-label="주 메뉴">
+        {nav.map(([k, label, href]) => (
+          <div class="mi">
+            <a class="ml" href={u(href)} aria-current={active === k ? "page" : undefined}>{label}</a>
+            <div class:list={["mp", `mp-${k}`]}>
+              <div class="mp-in">
+                {MENU[k].map((c) => (
+                  <div class="mc">
+                    <a class="mc-h" href={u(c.href)}>{c.title}</a>
+                    <ul>{c.items.map(([l, h]) => <li><a href={u(h)}>{l}</a></li>)}</ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </nav>
+      <a class="btn btn-primary sh-cta" href={u("console/")}>콘솔 체험하기</a>
+    </div>
+  </header>
+  <main><slot /></main>
+  <footer class="sf wrap">
+    <span class="sf-name">S.E.R.O · team-sero</span>
+    <a href={u("features/")}>기능</a><a href={u("blog/")}>블로그</a><a href={u("docs/")}>문서</a>
+    <a href="https://github.com/team-sero">GitHub</a>
+  </footer>
+  <script>
+    // Esc 로 드롭다운 닫기, 마우스가 나가면 다시 열 수 있게
+    document.querySelectorAll<HTMLElement>(".sh .mi").forEach((mi) => {
+      mi.addEventListener("keydown", (e) => { if (e.key === "Escape") { mi.classList.add("shut"); mi.querySelector<HTMLElement>(".ml")?.focus(); } });
+      mi.addEventListener("mouseleave", () => mi.classList.remove("shut"));
+      mi.addEventListener("focusout", (e) => { if (!mi.contains(e.relatedTarget as Node)) mi.classList.remove("shut"); });
+    });
+  </script>
+</body>
+</html>
+<style>
+.sh{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:20}
+.sh-in{display:flex;align-items:center;gap:36px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:20px;color:var(--navy);text-decoration:none;letter-spacing:.04em}
+nav{display:flex;gap:28px;font-size:15px;font-weight:500}
+.mi{position:relative}
+.ml{color:var(--ink);text-decoration:none;display:inline-block;padding:6px 0} .ml[aria-current]{color:var(--navy);font-weight:700}
+.mi:hover .ml,.mi:focus-within .ml{color:var(--navy)}
+.mp{position:absolute;left:-20px;top:100%;padding-top:14px;display:none;z-index:50}
+.mi:hover .mp,.mi:focus-within .mp{display:block}
+.mi.shut .mp{display:none}
+.mp-in{display:flex;gap:32px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(14,52,113,.14);padding:20px 24px}
+.mc{min-width:132px;display:flex;flex-direction:column;gap:10px}
+.mc-h{font-size:13px;font-weight:700;color:var(--navy);text-decoration:none;white-space:nowrap}
+.mc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mc li a{display:block;font-size:14px;font-weight:400;color:#33405A;text-decoration:none;padding:5px 8px;margin:0 -8px;border-radius:6px;white-space:nowrap}
+.mc li a:hover,.mc li a:focus-visible,.mc-h:hover{background:#F2F5FA;color:var(--navy)}
+.sh-cta{margin-left:auto;font-size:15px;padding:10px 18px}
+@media (max-width:1000px) and (min-width:721px){ .sh-in{position:relative} .mi{position:static} .mp{left:16px;right:16px} .mp-in{flex-wrap:wrap;gap:20px 28px} }
+@media (max-width:720px){ .sh-in{gap:16px} nav{gap:16px;font-size:14px} .sh-cta{display:none} .mp{display:none!important} }
+.sf{display:flex;gap:24px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding-top:28px;padding-bottom:28px;border-top:1px solid var(--line)}
+.sf-name{font-weight:700;color:var(--navy)}
+</style>
