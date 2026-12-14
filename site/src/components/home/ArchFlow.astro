@@ -1,44 +1,80 @@
 ---
 // 메인 첫 화면용 움직이는 구조도. 구성은 블로그 그림 f1(전체 구조)과 같다.
 // 15초 반복: 알럿 수신 → 원인 조사(MCP 조회) → 승인 대기 → 실행·복구 → 회고·지식
+// 넓은 화면은 가로(H), 좁은 화면은 세로(V) 배치를 쓴다. 두 배치는 같은 시간표를 공유한다.
+// 아이콘: Grafana·Kubernetes·Loki 는 각 공식 저장소, Prometheus·Discord·Git 은 simple-icons(브랜드 색)
 import { u } from "../../lib/url";
 
 const T = 15;
 const f = (s: number) => (s / T).toFixed(4);
 
-type N = { id: string; x: number; y: number; w: number; h: number; t: string; s: string };
-const W = 250, H = 62;
-const left: N[] = [
-  { id: "alert", x: 20, y: 52, w: W, h: H, t: "Grafana 알럿", s: "CPU 높음 · Pod 재시작" },
-  { id: "prom", x: 20, y: 172, w: W, h: H, t: "Prometheus", s: "지표" },
-  { id: "loki", x: 20, y: 250, w: W, h: H, t: "Loki", s: "로그" },
-  { id: "graf", x: 20, y: 328, w: W, h: H, t: "Grafana", s: "대시보드 · 주석" },
-  { id: "app", x: 20, y: 470, w: W, h: H, t: "baemin / order-api", s: "주문 API" },
-];
-const chips: N[] = [
-  { id: "agent", x: 444, y: 140, w: 312, h: H, t: "에이전트 = 메인", s: "단일 / 다중 조사" },
-  { id: "skill", x: 444, y: 216, w: 312, h: H, t: "스킬 = 캐시", s: "비슷한 증상이면 빠르게" },
-  { id: "harness", x: 444, y: 292, w: 312, h: H, t: "하네스", s: "예산 · 규칙 · 가드레일 · 승인" },
-  { id: "kg", x: 444, y: 368, w: 312, h: H, t: "지식 그래프", s: "종결 시 선별 적재" },
-  { id: "console", x: 444, y: 444, w: 312, h: H, t: "웹 콘솔", s: "사건 상세 · 승인 카드 · 회고" },
-];
-const right: N[] = [
-  { id: "human", x: 930, y: 172, w: W, h: H, t: "사람", s: "온콜 승인 · 에스컬레이션" },
-  { id: "exec", x: 930, y: 328, w: W, h: H, t: "실행기", s: "GitOps PR → 머지 → 적용" },
-];
-const all = [...left, ...chips, ...right];
-const at = (id: string) => all.find((n) => n.id === id)!;
+type N = { id: string; x: number; y: number; w: number; h: number; t: string; s?: string; icon?: string; v?: boolean; chip?: boolean };
+type Layout = { key: string; vb: string; nodes: N[]; paths: Record<string, string>; heads: [number, number, string][]; labs: [number, number, string][];
+  hub: { x: number; y: number; w: number; h: number }; brand: [number, number, number] };
 
-const paths: Record<string, string> = {
-  pA: "M270 83 C345 83 345 171 420 171",
-  pQ1: "M420 171 C345 171 345 203 270 203",
-  pQ2: "M420 171 C340 171 350 281 270 281",
-  pQ3: "M420 171 C330 171 360 359 270 359",
-  pH: "M780 323 C860 323 850 203 930 203",
-  pE: "M780 323 C860 323 850 359 930 359",
-  pX: "M1055 390 C1055 590 300 590 270 501",
-  pR: "M762 171 C790 171 790 399 762 399",
+const ic = { grafana: "icons/grafana.svg", prom: "icons/prometheus.svg", loki: "icons/loki.png", k8s: "icons/kubernetes.svg", discord: "icons/discord.svg", git: "icons/git.svg" };
+const chipText: [string, string, string][] = [
+  ["agent", "에이전트 = 메인", "단일 / 다중 조사"],
+  ["skill", "스킬 = 캐시", "비슷한 증상이면 빠르게"],
+  ["harness", "하네스", "예산 · 규칙 · 가드레일 · 승인"],
+  ["kg", "지식 그래프", "종결 시 선별 적재"],
+  ["console", "웹 콘솔", "사건 상세 · 승인 카드 · 회고"],
+];
+
+const H: Layout = {
+  key: "h", vb: "0 0 1200 600",
+  hub: { x: 420, y: 52, w: 360, h: 474 }, brand: [444, 70, 40],
+  nodes: [
+    { id: "alert", x: 20, y: 52, w: 250, h: 62, t: "Grafana 알럿", s: "CPU 높음 · Pod 재시작", icon: ic.grafana },
+    { id: "prom", x: 20, y: 172, w: 250, h: 62, t: "Prometheus", s: "지표", icon: ic.prom },
+    { id: "loki", x: 20, y: 250, w: 250, h: 62, t: "Loki", s: "로그", icon: ic.loki },
+    { id: "graf", x: 20, y: 328, w: 250, h: 62, t: "Grafana", s: "대시보드 · 주석", icon: ic.grafana },
+    { id: "svc", x: 20, y: 470, w: 250, h: 62, t: "서비스 워크로드", s: "쿠버네티스 위 앱", icon: ic.k8s },
+    ...chipText.map(([id, t, s], i) => ({ id, x: 444, y: 140 + i * 76, w: 312, h: 62, t, s, chip: true })),
+    { id: "human", x: 930, y: 172, w: 250, h: 62, t: "온콜 담당자", s: "Discord 호출 · 콘솔에서 승인", icon: ic.discord },
+    { id: "exec", x: 930, y: 328, w: 250, h: 62, t: "실행기", s: "GitOps PR → 머지 → 적용", icon: ic.git },
+  ],
+  paths: {
+    pA: "M270 83 C345 83 345 171 420 171",
+    pQ1: "M420 171 C345 171 345 203 270 203",
+    pQ2: "M420 171 C340 171 350 281 270 281",
+    pQ3: "M420 171 C330 171 360 359 270 359",
+    pH: "M780 323 C860 323 850 203 930 203",
+    pE: "M780 323 C860 323 850 359 930 359",
+    pX: "M1055 390 C1055 590 300 590 270 501",
+    pR: "M762 171 C790 171 790 399 762 399",
+  },
+  heads: [[20, 30, "테스트베드 (k3d)"], [420, 30, "SERO 서버"], [930, 30, "승인 · 실행"]],
+  labs: [[300, 70, "웹훅"], [290, 425, "MCP 조회"], [800, 246, "승인 요청"], [808, 388, "승인된 조치"], [640, 584, "적용"]],
 };
+
+const V: Layout = {
+  key: "v", vb: "0 0 400 796",
+  hub: { x: 10, y: 140, w: 250, h: 430 }, brand: [24, 154, 34],
+  nodes: [
+    { id: "alert", x: 10, y: 36, w: 380, h: 62, t: "Grafana 알럿", s: "CPU 높음 · Pod 재시작", icon: ic.grafana },
+    ...chipText.map(([id, t, s], i) => ({ id, x: 22, y: 214 + i * 66, w: 226, h: 58, t, s, chip: true })),
+    { id: "prom", x: 280, y: 214, w: 110, h: 82, t: "Prometheus", s: "지표", icon: ic.prom, v: true },
+    { id: "loki", x: 280, y: 306, w: 110, h: 82, t: "Loki", s: "로그", icon: ic.loki, v: true },
+    { id: "graf", x: 280, y: 398, w: 110, h: 82, t: "Grafana", s: "대시보드 · 주석", icon: ic.grafana, v: true },
+    { id: "human", x: 10, y: 616, w: 185, h: 64, t: "온콜 담당자", s: "Discord 호출 · 승인", icon: ic.discord },
+    { id: "exec", x: 205, y: 616, w: 185, h: 64, t: "실행기", s: "GitOps PR → 적용", icon: ic.git },
+    { id: "svc", x: 10, y: 722, w: 380, h: 62, t: "서비스 워크로드", s: "쿠버네티스 위 앱", icon: ic.k8s },
+  ],
+  paths: {
+    pA: "M135 98 L135 140",
+    pQ1: "M248 243 C266 243 262 255 280 255",
+    pQ2: "M248 243 C268 243 262 347 280 347",
+    pQ3: "M248 243 C270 243 262 439 280 439",
+    pH: "M100 570 L100 616",
+    pE: "M170 570 C170 596 297 590 297 616",
+    pX: "M297 680 L297 722",
+    pR: "M22 243 C12 243 12 441 22 441",
+  },
+  heads: [[10, 24, "테스트베드 (k3d)"], [10, 130, "SERO 서버"], [10, 606, "승인 · 실행"], [10, 712, "테스트베드 (k3d)"]],
+  labs: [[145, 124, "웹훅"], [282, 204, "MCP 조회"], [307, 706, "적용"]],
+};
+
 // [경로, 시작초, 끝초, 왕복]
 const dots: [string, number, number, boolean][] = [
   ["pA", 0.3, 1.8, false],
@@ -53,72 +89,71 @@ const glows: [string, number, number][] = [
   ["alert", 0.1, 2.0], ["agent", 1.7, 6.1],
   ["prom", 3.6, 4.6], ["loki", 4.0, 5.0], ["graf", 4.4, 5.4],
   ["harness", 6.1, 9.0], ["human", 6.9, 8.6], ["console", 6.5, 8.8],
-  ["exec", 9.8, 11.2], ["app", 11.2, 12.6], ["prom", 11.8, 12.4],
+  ["exec", 9.8, 11.2], ["svc", 11.2, 12.6], ["prom", 11.8, 12.4],
   ["kg", 13.4, 14.9], ["skill", 14.0, 14.9],
 ];
-const op = (a: number, b: number) => ({
-  values: "0;0;1;1;0;0",
-  keyTimes: `0;${f(a)};${f(a + 0.2)};${f(b - 0.2)};${f(b)};1`,
-});
+const op = (a: number, b: number) => ({ values: "0;0;1;1;0;0", keyTimes: `0;${f(a)};${f(a + 0.2)};${f(b - 0.2)};${f(b)};1` });
 const mv = (a: number, b: number, back: boolean) =>
-  back
-    ? { keyPoints: "0;0;1;0;0", keyTimes: `0;${f(a)};${f((a + b) / 2)};${f(b)};1` }
-    : { keyPoints: "0;0;1;1", keyTimes: `0;${f(a)};${f(b)};1` };
+  back ? { keyPoints: "0;0;1;0;0", keyTimes: `0;${f(a)};${f((a + b) / 2)};${f(b)};1` } : { keyPoints: "0;0;1;1", keyTimes: `0;${f(a)};${f(b)};1` };
+const at = (L: Layout, id: string) => L.nodes.find((n) => n.id === id)!;
+const label = "S.E.R.O 구조: 테스트베드의 Grafana 알럿이 웹훅으로 SERO 서버에 들어오고, 에이전트가 MCP로 Prometheus · Loki · Grafana를 조회해 원인을 찾습니다. 온콜 담당자가 승인한 조치만 실행기가 GitOps PR로 서비스에 적용하고, 끝난 사건은 지식 그래프와 스킬로 쌓입니다.";
 ---
-<svg class="arch" viewBox="0 0 1200 600" role="img" aria-label="S.E.R.O 구조: 테스트베드의 Grafana 알럿이 웹훅으로 SERO 서버에 들어오고, 에이전트가 MCP로 Prometheus · Loki · Grafana를 조회해 원인을 찾습니다. 사람이 승인한 조치만 실행기가 GitOps PR로 order-api에 적용하고, 끝난 사건은 지식 그래프와 스킬로 쌓입니다.">
-  <defs>
-    <filter id="af-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" /></filter>
-  </defs>
-  <g class="af-head">
-    <text x="20" y="30">테스트베드 (k3d)</text>
-    <text x="420" y="30">SERO 서버</text>
-    <text x="930" y="30">승인 · 실행</text>
-  </g>
-  <g class="af-lines">
-    {Object.entries(paths).map(([id, d]) => <path id={`af-${id}`} d={d} />)}
-  </g>
-  <g class="af-lab">
-    <text x="300" y="70">웹훅</text>
-    <text x="290" y="425">MCP 조회</text>
-    <text x="800" y="246">승인 요청</text>
-    <text x="808" y="388">승인된 조치</text>
-    <text x="640" y="584">적용</text>
-  </g>
-  <rect class="af-hub" x="420" y="52" width="360" height="474" rx="16" />
-  <image href={u("brand/logo-mark.png")} x="444" y="70" width="40" height="40" />
-  <text class="af-hub-t" x="494" y="92">S.E.R.O</text>
-  <text class="af-hub-s" x="494" y="114">LangGraph 워크플로</text>
-  {all.map((n) => (
-    <g class:list={["af-node", { chip: chips.includes(n) }]}>
-      <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="10" />
-      <text class="t" x={n.x + 18} y={n.y + 27}>{n.t}</text>
-      <text class="s" x={n.x + 18} y={n.y + 48}>{n.s}</text>
-    </g>
-  ))}
-  <g class="af-anim">
-    {glows.map(([id, a, b]) => {
-      const n = at(id);
-      return (
-        <rect class="af-glow" x={n.x} y={n.y} width={n.w} height={n.h} rx="10" opacity="0">
-          <animate attributeName="opacity" dur={`${T}s`} repeatCount="indefinite" calcMode="linear" {...op(a, b)} />
-        </rect>
-      );
-    })}
-    {dots.map(([p, a, b, back]) => (
-      <g opacity="0">
-        <circle r="11" class="af-halo" filter="url(#af-glow)" />
-        <circle r="5.5" class="af-dot" />
-        <animate attributeName="opacity" dur={`${T}s`} repeatCount="indefinite" calcMode="linear" {...op(a, b)} />
-        <animateMotion dur={`${T}s`} repeatCount="indefinite" calcMode="linear" {...mv(a, b, back)}>
-          <mpath href={`#af-${p}`} />
-        </animateMotion>
+{[H, V].map((L) => (
+  <svg class={`arch arch-${L.key}`} viewBox={L.vb} role="img" aria-label={label}>
+    <defs>
+      <filter id={`af-glow-${L.key}`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <g class="af-head">{L.heads.map(([x, y, t]) => <text x={x} y={y}>{t}</text>)}</g>
+    <g class="af-lines">{Object.entries(L.paths).map(([id, d]) => <path id={`af-${L.key}-${id}`} d={d} />)}</g>
+    <g class="af-lab">{L.labs.map(([x, y, t]) => <text x={x} y={y}>{t}</text>)}</g>
+    <rect class="af-hub" x={L.hub.x} y={L.hub.y} width={L.hub.w} height={L.hub.h} rx="16" />
+    <image href={u("brand/logo-mark.png")} x={L.brand[0]} y={L.brand[1]} width={L.brand[2]} height={L.brand[2]} />
+    <text class="af-hub-t" x={L.brand[0] + L.brand[2] + 10} y={L.brand[1] + L.brand[2] * 0.55}>S.E.R.O</text>
+    <text class="af-hub-s" x={L.brand[0] + L.brand[2] + 10} y={L.brand[1] + L.brand[2] * 0.55 + 21}>LangGraph 워크플로</text>
+    {L.nodes.map((n) => n.v ? (
+      <g class="af-node">
+        <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="10" />
+        <rect class="af-ic" x={n.x + n.w / 2 - 17} y={n.y + 9} width="34" height="34" rx="8" />
+        <image href={u(n.icon!)} x={n.x + n.w / 2 - 11} y={n.y + 15} width="22" height="22" />
+        <text class="t c" x={n.x + n.w / 2} y={n.y + 61}>{n.t}</text>
+        <text class="s c" x={n.x + n.w / 2} y={n.y + 76}>{n.s}</text>
+      </g>
+    ) : (
+      <g class:list={["af-node", { chip: n.chip }]}>
+        <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="10" />
+        {n.icon && <rect class="af-ic" x={n.x + 12} y={n.y + n.h / 2 - 18} width="36" height="36" rx="8" />}
+        {n.icon && <image href={u(n.icon)} x={n.x + 18} y={n.y + n.h / 2 - 12} width="24" height="24" />}
+        <text class="t" x={n.x + (n.icon ? 60 : 16)} y={n.y + n.h * 0.44}>{n.t}</text>
+        <text class="s" x={n.x + (n.icon ? 60 : 16)} y={n.y + n.h * 0.77}>{n.s}</text>
       </g>
     ))}
-  </g>
-</svg>
+    <g class="af-anim">
+      {glows.map(([id, a, b]) => {
+        const n = at(L, id);
+        return (
+          <rect class="af-glow" x={n.x} y={n.y} width={n.w} height={n.h} rx="10" opacity="0">
+            <animate attributeName="opacity" dur={`${T}s`} repeatCount="indefinite" calcMode="linear" {...op(a, b)} />
+          </rect>
+        );
+      })}
+      {dots.map(([p, a, b, back]) => (
+        <g opacity="0">
+          <circle r="11" class="af-halo" filter={`url(#af-glow-${L.key})`} />
+          <circle r="5.5" class="af-dot" />
+          <animate attributeName="opacity" dur={`${T}s`} repeatCount="indefinite" calcMode="linear" {...op(a, b)} />
+          <animateMotion dur={`${T}s`} repeatCount="indefinite" calcMode="linear" {...mv(a, b, back)}>
+            <mpath href={`#af-${L.key}-${p}`} />
+          </animateMotion>
+        </g>
+      ))}
+    </g>
+  </svg>
+))}
 
 <style>
 .arch{display:block;width:100%;height:auto;font-family:inherit}
+.arch-v{display:none}
+@media (max-width:720px){.arch-h{display:none}.arch-v{display:block}}
 .af-head text{font-size:14px;font-weight:700;fill:#8FA6C8;letter-spacing:.02em}
 .af-lines path{fill:none;stroke:#2A4470;stroke-width:2}
 .af-lab text{font-size:12.5px;fill:#6F86AB}
@@ -127,8 +162,14 @@ const mv = (a: number, b: number, back: boolean) =>
 .af-hub-s{font-size:13px;fill:#AFC0DA}
 .af-node rect{fill:#10284F;stroke:#2A4470;stroke-width:1.5}
 .af-node.chip rect{fill:#132E5A}
+.af-node rect.af-ic{fill:#F4F8FC;stroke:none}
 .af-node .t{font-size:16px;font-weight:700;fill:#fff}
 .af-node .s{font-size:12.5px;fill:#AFC0DA}
+.af-node .c{text-anchor:middle}
+.arch-v .af-node .t{font-size:15px}
+.arch-v .af-node .s{font-size:12px}
+.arch-v .af-node .t.c{font-size:13.5px}
+.arch-v .af-node .s.c{font-size:11px}
 .af-glow{fill:rgba(143,208,242,.10);stroke:#8FD0F2;stroke-width:2}
 .af-dot{fill:#8FD0F2}
 .af-halo{fill:#8FD0F2;opacity:.6}

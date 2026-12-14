@@ -8,6 +8,7 @@ COPY = {
     ROOT / "captures": PUB / "captures",
     ROOT / "figures/home": PUB / "figures",
     ROOT / "figures/brand/out": PUB / "brand",
+    ROOT / "figures/icons": PUB / "icons",
     ROOT / "blog/covers": PUB / "blog/covers",
     ROOT / "replay/dist": PUB / "console",
 }
