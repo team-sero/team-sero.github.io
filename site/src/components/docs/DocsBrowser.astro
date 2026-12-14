@@ -39,6 +39,8 @@ const ALL: Record<string, { key: string; label: string; values: string[] }[]> = 
 // 하위 분류 페이지에서는 그 분류 기준 필터를 빼고, 값이 하나뿐인 필터도 뺀다
 const FILTERS = ALL[tab].filter((g) => !(S && g.key === T.field) && g.values.length > 1);
 const groups = tab === "tech" && !S ? T.subs.filter((x) => docs.some((d) => d.group === x.value)) : [];
+// 필터 이름은 하위 분류 이름과 같게(값 "발표 PPT" → "발표 자료")
+const label = (k: string, v: string) => (k === T.field ? T.subs.find((x) => x.value === v)?.label ?? v : v);
 const hasOld = docs.some((d) => d.status !== "현행");
 
 const KEEP = ["id", "title", "tab", "group", "sub", "kind", "reader", "epic", "author", "status", "supersededBy", "source", "origin", "date", "version",
@@ -62,7 +64,7 @@ const title = S ? `${S.label} · ${T.label}` : T.label;
           {FILTERS.map((g) => (
             <fieldset>
               <legend>{g.label}</legend>
-              {g.values.map((v) => <label class="fl"><input type="checkbox" data-key={g.key} value={v} />{v}</label>)}
+              {g.values.map((v) => <label class="fl"><input type="checkbox" data-key={g.key} value={v} />{label(g.key, v)}</label>)}
             </fieldset>
           ))}
           {hasOld && (tab === "output" ? (
@@ -204,7 +206,8 @@ const title = S ? `${S.label} · ${T.label}` : T.label;
     const nsel = Object.values(sel).flat().length + (words.length ? 1 : 0);
     if (words.length) chips.append(chip(`검색: ${q.value.trim()}`, () => { q.value = ""; apply(); }));
     for (const [k, vs] of Object.entries(sel)) for (const v of vs)
-      chips.append(chip(v, () => { const c = side.querySelector<HTMLInputElement>(`input[data-key="${k}"][value="${CSS.escape(v)}"]`); if (c) c.checked = false; apply(); }));
+      { const c = side.querySelector<HTMLInputElement>(`input[data-key="${k}"][value="${CSS.escape(v)}"]`);
+        chips.append(chip(c?.parentElement?.textContent?.trim() || v, () => { if (c) c.checked = false; apply(); })); }
     document.getElementById("fcount")!.textContent = nsel ? String(nsel) : "";
     writeHash();
   }
