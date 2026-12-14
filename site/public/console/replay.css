@@ -180,3 +180,15 @@
 #rp-panel .rp-guide dt { font-weight: 700; color: var(--rp-navy); margin-top: 6px; }
 #rp-panel .rp-guide dd { margin: 0; color: #33405A; }
 #rp-modal .rp-card:focus { outline: none; }
+
+/* 자동 진행(?auto=1): 그린 커서가 누를 곳으로 움직여 누른다. 진짜 포인터는 숨긴다 */
+#rp-cursor { display: none; position: fixed; left: 0; top: 0; z-index: 10050; pointer-events: none; transform: translate(-100px, -100px);
+  transition: transform var(--d, 800ms) cubic-bezier(.45, .05, .25, 1); }
+.rp-auto #rp-cursor { display: block; }
+.rp-auto, .rp-auto * { cursor: none !important; }
+#rp-cursor svg { display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); transform-origin: 2px 2px; transition: transform .12s; }
+#rp-cursor.click svg { animation: rp-press .35s ease-out; }
+#rp-cursor .rp-ck { position: absolute; left: -16px; top: -16px; width: 36px; height: 36px; border-radius: 50%; border: 3px solid #5BB4FF; opacity: 0; }
+#rp-cursor.click .rp-ck { animation: rp-ck .55s ease-out; }
+@keyframes rp-ck { 0% { opacity: .95; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes rp-press { 0%, 100% { transform: scale(1); } 40% { transform: scale(.85); } }

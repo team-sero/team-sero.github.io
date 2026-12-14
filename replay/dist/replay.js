@@ -17,7 +17,8 @@
   try { delete window.EventSource; } catch { window.EventSource = undefined; }      // 실시간 스트림 대신 콘솔의 2초 폴링을 쓰게
 
   const qs = new URLSearchParams(location.search);
-  const REC = qs.get("rec") === "1";
+  const AUTO = qs.get("auto") === "1";             // 자동 진행: 시나리오를 고르면 화면 이동·누르기를 스스로 한다(촬영 모드 포함)
+  const REC = qs.get("rec") === "1" || AUTO;
   const MOBILE = "../console-m/";
   const NARROW = window.matchMedia("(max-width: 899px)");
   const qStep = qs.get("step") || qs.get("play");
@@ -29,7 +30,7 @@
   const DEFAULT_WHO = "yunjae";
   const APPROVER_KEY = "sero.console.approver";
   const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-  const S = { idx: null, sc: null, i: 0, ph: 0, tgt: 0, mode: "start", cur: new Map(), panel: false, activated: -1, scrolled: -1, video: lsGet(VIDEO_KEY) === "1" };
+  const S = { idx: null, sc: null, i: 0, ph: 0, tgt: 0, mode: "start", cur: new Map(), len: new Map(), at: new Map(), panel: false, activated: -1, scrolled: -1, video: lsGet(VIDEO_KEY) === "1" };
   const miss = [];                                  // 녹화에 없어 돌려주지 못한 요청(점검용)
   let readyResolve; const ready = new Promise((r) => (readyResolve = r));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -47,7 +48,7 @@
         const top = Math.max(...ok.map((e) => e[2]));
         const grp = ok.filter((e) => e[2] === top);
         const ck = `${key}@${top}`, c = S.cur.get(ck) || 0;
-        S.cur.set(ck, c + 1);
+        S.cur.set(ck, c + 1); S.len.set(ck, grp.length); S.at.set(ck, RealDate.now());
         return grp[Math.min(c, grp.length - 1)];
       }
     }
@@ -109,7 +110,7 @@
   const UI = {};
   function mountUI() {
     document.documentElement.classList.add("rp");
-    if (REC) document.documentElement.classList.add("rp-rec");
+    if (REC && !AUTO) document.documentElement.classList.add("rp-rec");
     UI.ring = el("div", { id: "rp-ring", "aria-hidden": "true" });
     UI.veil = el("div", { id: "rp-veil", "aria-hidden": "true" });
     UI.bubble = el("div", { id: "rp-bubble", role: "status" });
@@ -119,17 +120,20 @@
     UI.band = el("div", { id: "rp-band", hidden: true, text: "시뮬레이터 데이터 · 개선 루프의 입력(스킬 실행 기록)이 실측 경로에 없어, 시뮬레이터 42회 실행으로 만든 화면이에요" });
     UI.modal = el("div", { id: "rp-modal", hidden: true });
     UI.video = el("aside", { id: "rp-video", hidden: true, "aria-label": "단계 영상" });
+    UI.cursor = el("div", { id: "rp-cursor", "aria-hidden": "true" }, el("span", { class: "rp-ck" }));
+    UI.cursor.insertAdjacentHTML("beforeend", '<svg width="26" height="30" viewBox="0 0 26 30"><path d="M2 2 L2 24 L8 18.5 L12 28 L16.5 26 L12.5 16.8 L20.5 16.8 Z" fill="#fff" stroke="#0D1320" stroke-width="2" stroke-linejoin="round"/></svg>');
     UI.narrow = el("div", { id: "rp-narrow" }, el("div", {}, el("b", { text: "콘솔 체험은 컴퓨터 화면에 맞춰져 있어요" }),
       el("p", { text: "좁은 화면에서는 단계 영상으로 보여 드려요. 직접 눌러 보려면 넓은 화면에서 열어 주세요." }),
       el("div", { class: "rp-row" },
         el("a", { class: "primary", href: MOBILE, onclick: (e) => { e.currentTarget.href = MOBILE + (S.sc && S.mode === "guide" ? `?step=${step().id}` : ""); }, text: "단계 영상으로 보기" }),
         el("button", { type: "button", text: "링크 복사", onclick: copyLink }))));
-    document.body.append(UI.veil, UI.ring, UI.band, UI.bubble, UI.bar, UI.panel, UI.video, UI.toast, UI.modal, UI.narrow);
+    document.body.append(UI.veil, UI.ring, UI.band, UI.bubble, UI.bar, UI.panel, UI.video, UI.toast, UI.modal, UI.narrow, UI.cursor);
     document.addEventListener("click", guard, true);
     document.addEventListener("keydown", (e) => {
       if (e.target.closest && e.target.closest("input,textarea,select")) return;
       if (e.key === "]") { e.preventDefault(); next(); }
       if (e.key === "[") { e.preventDefault(); prev(); }
+      if (AUTO && e.key === "Escape") { autoTok++; document.documentElement.classList.remove("rp-auto"); }     // 자동 진행 멈춤(직접 조작)
     });
     setInterval(tick, 120);
   }
@@ -474,6 +478,66 @@
         el("button", { type: "button", class: "rp-link", onclick: () => startModal(), text: "다른 시나리오 고르기" }),
         el("button", { type: "button", class: "rp-link", onclick: () => goFree(), text: "자유 둘러보기" })));
   }
+  /* ---------- 자동 진행(?auto=1) ---------- */
+  const SPEED = Math.min(3, Math.max(0.25, +(qs.get("speed") || 1) || 1));
+  const ms = (x) => x / SPEED;
+  let autoTok = 0;
+  const pos = { x: innerWidth * 0.62, y: innerHeight * 0.55 };
+  function moveCursor(x, y) {
+    const d = Math.hypot(x - pos.x, y - pos.y), t = Math.round(ms(Math.min(1100, Math.max(350, d * 0.9))));
+    pos.x = x; pos.y = y;
+    UI.cursor.style.setProperty("--d", `${t}ms`);
+    UI.cursor.style.transform = `translate(${x}px, ${y}px)`;
+    return sleep(t + 60);
+  }
+  function clickFx() { UI.cursor.classList.remove("click"); void UI.cursor.offsetWidth; UI.cursor.classList.add("click"); }
+  // 녹화 응답이 아직 차례로 채워지는 중인가: 최근 7초 안에 다시 불린 요청 중 남은 응답이 있으면 기다린다
+  const settling = () => [...S.cur].some(([k, c]) => c < (S.len.get(k) || 0) && RealDate.now() - (S.at.get(k) || 0) < 7000);
+  async function until(f, max) { for (let w = 0; w < max; w += 150) { if (f()) return true; await sleep(150); } return !!f(); }
+  function autoGo() {
+    document.documentElement.classList.add("rp-rec", "rp-auto");
+    UI.cursor.style.setProperty("--d", "0ms"); UI.cursor.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+    autoRun(++autoTok);
+  }
+  async function autoRun(tok) {
+    const live = (i) => tok === autoTok && S.mode === "guide" && S.i === i;
+    while (tok === autoTok && S.mode === "guide") {
+      const i = S.i, ts = step().targets || [];
+      await sleep(ms(1500));
+      await until(() => !live(i) || !settling(), 40000);
+      while (live(i) && S.tgt < ts.length) {
+        const k = S.tgt, t = curTarget();
+        const found = await until(() => !live(i) || S.tgt !== k || !!findTarget(t), 15000);
+        if (!live(i) || S.tgt !== k) continue;
+        if (!found) { S.tgt += 1; continue; }        // 못 찾으면 건너뛴다(점검 도구 walk.py 와 같은 규칙)
+        await sleep(ms(700));                        // 누를 곳이 화면 안으로 스크롤되는 시간
+        let n = findTarget(t);
+        if (!n || !live(i) || S.tgt !== k) continue;
+        let r = n.getBoundingClientRect();
+        if (r.top < 70 || r.bottom > innerHeight - 30) {   // 화면 밖이면 먼저 보이게 스크롤(안쪽 스크롤 칸 포함)
+          n.scrollIntoView({ block: "center", behavior: "smooth" }); await sleep(ms(900));
+          n = findTarget(t); if (!n || !live(i) || S.tgt !== k) continue;
+          r = n.getBoundingClientRect();
+        }
+        const cx = Math.min(innerWidth - 20, Math.max(20, r.left + Math.min(r.width / 2, 160)));
+        const cy = Math.min(innerHeight - 20, Math.max(20, r.top + Math.min(r.height / 2, 40)));
+        await moveCursor(cx, cy);
+        await sleep(ms(250));
+        n = findTarget(t);
+        if (!n || !live(i) || S.tgt !== k) continue;
+        clickFx(); n.click();
+        if (S.tgt === k) S.tgt += 1;
+        await sleep(ms(t.show || t.then ? 2800 : 1600));
+        await until(() => !live(i) || !settling(), 40000);
+      }
+      if (!live(i)) continue;
+      await sleep(ms(ts.length ? 3000 : 5000));
+      if (!live(i)) continue;
+      if (S.i >= S.sc.steps.length - 1) { finish(); return; }
+      next();
+      await sleep(300);
+    }
+  }
   const cache = {};
   async function load(key) {
     if (!cache[key]) cache[key] = realFetch(`data/${key}.json`).then((r) => r.json());
@@ -484,6 +548,7 @@
     S.sc = await load(key); S.mode = "guide";
     readyResolve();
     await enter(i, how);
+    if (AUTO) autoGo();
   }
   async function goFree() {
     closeModal();
