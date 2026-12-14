@@ -19,6 +19,8 @@ const nav = [["features", "기능", "features/"], ["blog", "블로그", "blog/"]
   <meta property="og:image" content={new URL(u(image), Astro.site).href} />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" sizes="32x32" href={u("brand/favicon-32.png")} />
+  <link rel="apple-touch-icon" href={u("brand/favicon-180.png")} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" />
   <slot name="head" />
@@ -26,7 +28,7 @@ const nav = [["features", "기능", "features/"], ["blog", "블로그", "blog/"]
 <body>
   <header class="sh">
     <div class="wrap sh-in">
-      <a class="logo" href={u("/")}>S.E.R.O</a>
+      <a class="logo" href={u("/")}><img src={u("brand/logo-mark.png")} alt="" width="30" height="30" />S.E.R.O</a>
       <nav aria-label="주 메뉴">
         {nav.map(([k, label, href]) => (
           <div class="mi">
@@ -66,7 +68,8 @@ const nav = [["features", "기능", "features/"], ["blog", "블로그", "blog/"]
 <style>
 .sh{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:20}
 .sh-in{display:flex;align-items:center;gap:36px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
-.logo{font-weight:900;font-size:20px;color:var(--navy);text-decoration:none;letter-spacing:.04em}
+.logo{font-weight:900;font-size:20px;color:var(--navy);text-decoration:none;letter-spacing:.04em;display:inline-flex;align-items:center;gap:8px}
+.logo img{display:block}
 nav{display:flex;gap:28px;font-size:15px;font-weight:500}
 .mi{position:relative}
 .ml{color:var(--ink);text-decoration:none;display:inline-block;padding:6px 0} .ml[aria-current]{color:var(--navy);font-weight:700}
