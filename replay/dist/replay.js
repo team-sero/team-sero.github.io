@@ -50,8 +50,8 @@
         const top = Math.max(...ok.map((e) => e[2]));
         const grp = ok.filter((e) => e[2] === top);
         const ck = `${key}@${top}`, c = S.cur.get(ck) || 0;
-        S.cur.set(ck, c + 1); S.len.set(ck, grp.length); S.at.set(ck, RealDate.now());
-        return grp[Math.min(c, grp.length - 1)];
+        S.cur.set(ck, c + (AUTO ? 2 : 1)); S.len.set(ck, grp.length); S.at.set(ck, RealDate.now());
+        return grp[Math.min(c, grp.length - 1)];      // 자동 진행은 두 칸씩 — 끝을 넘으면 마지막 칸
       }
     }
     // 이 단계에 없으면: 같은 요청 → 앞 단계의 마지막 응답, 뒤 단계의 첫 응답 → 쿼리만 다른 요청(같은 순서, 이 단계 포함)
@@ -136,7 +136,7 @@
       if (e.target.closest && e.target.closest("input,textarea,select")) return;
       if (e.key === "]") { e.preventDefault(); next(); }
       if (e.key === "[") { e.preventDefault(); prev(); }
-      if (AUTO && e.key === "Escape") { autoTok++; document.documentElement.classList.remove("rp-auto"); setCap(null); }     // 자동 진행 멈춤(직접 조작)
+      if (AUTO && e.key === "Escape") autoReset();     // 자동 진행 중 처음(시나리오 선택)으로
     });
     setInterval(tick, 120);
   }
@@ -513,7 +513,7 @@
     while (tok === autoTok && S.mode === "guide") {
       const i = S.i, st = step(), ts = st.targets || [], W = !!st.wait;
       setCap(st.cap || st.say);
-      await sleep(ms(2000));
+      await sleep(ms(ts.length ? 1200 : 2000));      // 누를 곳이 있으면 커서가 곧 움직이므로 짧게
       if (W && !ts.length) await until(() => !live(i) || !settling(), 40000);      // 결과가 채워지는 단계만 기다린다
       while (live(i) && S.tgt < ts.length) {
         const k = S.tgt, t = curTarget();
@@ -533,14 +533,14 @@
         const cx = Math.min(innerWidth - 20, Math.max(20, r.left + Math.min(r.width / 2, 160)));
         const cy = Math.min(innerHeight - 20, Math.max(20, r.top + Math.min(r.height / 2, 40)));
         await moveCursor(cx, cy);
-        await sleep(Math.max(ms(250), ms(1800) - (RealDate.now() - t0)));          // 누르기 전 설명을 읽을 시간
+        await sleep(Math.max(ms(250), ms(1200) - (RealDate.now() - t0)));          // 누르기 전 설명을 읽을 시간
         n = findTarget(t);
         if (!n || !live(i) || S.tgt !== k) continue;
         clickFx(); n.click();
         if (S.tgt === k) S.tgt += 1;
         const res = t.capRes || t.then;
         if (res) setCap(res);
-        await sleep(ms(2000));
+        await sleep(ms(res ? 1500 : 1000));
         if (W) await until(() => !live(i) || !settling(), 40000);
       }
       if (!live(i)) continue;
@@ -552,13 +552,18 @@
       await sleep(300);
     }
   }
+  function autoReset() {                             // 멈추고 시작 창으로 — 주소의 단계도 지워 새로고침해도 처음부터
+    autoTok++; setCap(null);
+    document.documentElement.classList.remove("rp-rec", "rp-auto");
+    const q = new URLSearchParams(location.search); q.delete("step"); q.delete("play");
+    history.replaceState(null, "", `${location.pathname}?${q}`);
+    startModal();
+  }
   async function autoEnd(tok) {                      // 끝: 선택 화면으로 돌아가고 마우스를 풀어 준다
     setCap(`${S.sc.title} 시나리오를 마쳤습니다.`);
     await sleep(ms(2500));
     if (tok !== autoTok) return;
-    autoTok++; setCap(null);
-    document.documentElement.classList.remove("rp-rec", "rp-auto");
-    startModal();
+    autoReset();
   }
   const cache = {};
   async function load(key) {
