@@ -1,19 +1,306 @@
 ---
+// 메인 — 단락마다 크게, 어두운 단락과 밝은 단락을 번갈아. 캐릭터 상태 = SERO 처리 단계.
 import Base from "../layouts/Base.astro";
-import Hero from "../components/home/Hero.astro";
-import Stats from "../components/home/Stats.astro";
-import Flow from "../components/home/Flow.astro";
-import Cards from "../components/home/Cards.astro";
-import Compare from "../components/home/Compare.astro";
-import Trust from "../components/home/Trust.astro";
-import Cta from "../components/home/Cta.astro";
+import Video from "../components/Video.astro";
+import ArchFlow from "../components/home/ArchFlow.astro";
+import { u } from "../lib/url";
+
+const loop = ["알럿 수신", "원인 조사", "승인 대기", "실행 · 복구", "회고 · 지식"];
+const problems = [
+  ["01", "알럿이 오면 온콜 엔지니어가 런북을 찾아 손으로 대응합니다."],
+  ["02", "지표 · 로그 · 트레이스가 여러 도구에 흩어져 있습니다."],
+  ["03", "운영 경험과 조치 결과가 다시 쓸 수 있는 형태로 쌓이지 않습니다."],
+];
+const steps = [
+  ["listening", "알럿 수신", "같은 장애는 사건 하나로 묶습니다."],
+  ["thinking", "조사 · 진단", "지표 · 로그 · 이벤트를 보고, 단계마다 근거를 남깁니다."],
+  ["executing", "승인 후 실행", "사람이 승인한 조치만 GitOps PR 로 반영합니다."],
+  ["recovered", "복구 확인", "실행 뒤 복구됐는지까지 확인합니다."],
+  ["learning", "회고 · 지식", "끝난 사건은 다음 사건의 빠른 경로가 됩니다."],
+];
+const features = [
+  {
+    eyebrow: "인시던트 · 조사", pre: "근거와 함께 ", em: "원인", post: "을 먼저 찾습니다",
+    sub: "알럿이 오면 에이전트가 지표 · 로그를 조회해 원인과 조치안을 냅니다.",
+    points: ["알럿 여러 개를 사건 하나로 묶습니다.", "조사 단계마다 도구 입력 · 출력과 확인하려던 것을 남깁니다.", "어떤 스킬을 왜 골랐는지 함께 보여 줍니다."],
+    img: "captures/inc/detail-proposal.png", alt: "사건 상세 화면 — 조치안 카드와 단계 표시", state: "thinking", step: "A-3", g: "inc/detail",
+  },
+  {
+    eyebrow: "인시던트 · 승인과 실행", pre: "사람이 ", em: "승인한", post: " 조치만 실행합니다",
+    sub: "조치는 GitOps PR 로 올라가고, 실행 뒤 복구까지 확인합니다.",
+    points: ["응답이 없으면 온콜 순번으로 에스컬레이션합니다.", "위험한 조치는 하나의 가드레일 지점을 지나갑니다.", "본인이 요청한 승격은 본인이 승인하지 못합니다."],
+    img: "captures/inc/detail-chat.png", alt: "사건 상세 화면 — 조치안 승인 카드와 에이전트 스레드", state: "executing", step: "A-7", g: "inc/detail",
+  },
+  {
+    eyebrow: "지식 · 표준", pre: "끝난 사건은 ", em: "지식", post: "으로 쌓입니다",
+    sub: "런북과 회고가 스킬과 지식 그래프로 남아 다음 조사를 빠르게 합니다.",
+    points: ["사람이 쓴 런북을 스킬로 바꿉니다 — 파싱 · 구조 추출 · 스키마 매핑 · 누락 보완 · 검증.", "신뢰도가 낮은 추론은 바로 쓰지 않고 사람이 검토 큐에서 고릅니다.", "게시한 회고는 지식으로 남습니다."],
+    img: "captures/kn/knowledge-graph.png", alt: "지식 그래프 화면", state: "learning", step: "C-1", g: "kn/kg",
+  },
+  {
+    eyebrow: "에이전트 관리", pre: "에이전트도 ", em: "검증", post: "을 거쳐 바뀝니다",
+    sub: "변경은 과거 사건으로 재시험하고, 품질과 토큰 예산을 지켜봅니다.",
+    points: ["과거 사건 재시험 결과(개선 · 같음 · 퇴보)를 보고 승인 · 반려합니다.", "품질 스코어보드는 같은 길이의 직전 구간과 비교합니다.", "사건마다 토큰 예산이 있고, 넘으면 에이전트가 멈춥니다."],
+    img: "captures/ag/agent-change.png", alt: "에이전트 변경 영향도 리뷰 화면", state: "recovered", step: "D-1", g: "ag/qa",
+  },
+];
+// 최종 포스터 표 1 (같은 28건)
+const tiles = [["73%", "원인 정답률"], ["54%", "조치 정답률"], ["10.9K", "실행당 토큰"], ["17초", "조사 시간"]];
+const bars = [
+  { t: "실행당 토큰", from: 91.5, to: 10.9, unit: "K", cut: "88% 감소" },
+  { t: "조사 시간", from: 60, to: 17, unit: "초", cut: "72% 감소" },
+];
+const trust = [
+  ["사람이 승인한 것만 실행", "본인이 요청한 승격은 본인이 승인하지 못합니다."],
+  ["근거가 남는 진단", "조사 단계마다 무엇을 조회했는지 다시 봅니다."],
+  ["가드레일 한 곳에서 차단", "위험한 조치는 하나의 차단 지점을 지나갑니다."],
+  ["변경은 PR로", "조치와 규칙 변경은 GitOps PR로 올라갑니다."],
+  ["사건마다 토큰 예산", "조사 한 번에 쓸 수 있는 양에 상한이 있습니다."],
+  ["모델 바꿔 끼우기", "Claude와 OpenAI 모델을 설정으로 바꿉니다."],
+];
 ---
 <Base active="home">
-  <Hero />
-  <Stats />
-  <Flow />
-  <Cards />
-  <Compare />
-  <Trust />
-  <Cta />
+  <div class="v2">
+    <section class="s dark hero">
+      <div class="wrap hero-in">
+        <div class="hero-t">
+          <p class="brand"><img src={u("brand/logo-mark.png")} alt="" width="40" height="40" /><span>S.E.R.O</span><span class="full">Self-Evolving Reliability Operations</span></p>
+          <h1>알럿이 오면 <em>먼저</em> 조사하는<br />AI SRE 에이전트</h1>
+          <p class="lead">에이전트가 먼저 조사하고, 사람이 승인한 조치만 반영하고, 끝난 사건은 지식으로 쌓아 다음 조사를 빠르게 합니다.</p>
+          <div class="acts">
+            <a class="b1" href={u("console/")}>콘솔 체험하기</a>
+            <a class="b2" href="#demo">시연 보기 (2분)</a>
+          </div>
+        </div>
+        <div class="mon-w">
+          <img class="mon-m" src={u("brand/mascot-wave.png")} alt="" width="507" height="556" />
+          <div class="arch-box"><div class="arch-in"><ArchFlow /></div></div>
+          <ol class="mon-st" aria-hidden="true">
+            {loop.map((x, i) => <li style={`--i:${i}`}><b></b>{x}</li>)}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="s light">
+      <div class="wrap">
+        <p class="eb">문제</p>
+        <h2>런북이 있어도 대응은 <em>사람 손</em>으로</h2>
+        <p class="sub">장애 대응을 자동화하기 어려운 세 가지 이유에서 시작했습니다.</p>
+        <ol class="probs">{problems.map(([n, t]) => <li><span class="mono">{n}</span><p>{t}</p></li>)}</ol>
+      </div>
+    </section>
+
+    <section class="s dark">
+      <div class="wrap">
+        <p class="eb">작동 방식</p>
+        <h2>사건 하나가 <em>끝까지</em> 가는 길</h2>
+        <p class="sub">알럿 접수부터 지식 축적까지, 사람은 판단과 승인만 합니다.</p>
+        <ol class="steps">
+          {steps.map(([k, t, d], i) => (
+            <li>
+              <div class="st-img"><img src={u(`brand/state-${k}.png`)} alt="" loading="lazy" /></div>
+              <span class="mono">{String(i + 1).padStart(2, "0")}</span>
+              <b>{t}</b>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="s light" id="demo">
+      <div class="wrap narrow">
+        <p class="eb">시연</p>
+        <h2>2분 안에 <em>사건 하나</em>를 처음부터 끝까지</h2>
+        <p class="sub">예시 사건 하나가 알럿에서 복구 확인까지 가는 과정입니다.</p>
+        <div class="vid"><Video id="home-demo" chapters /></div>
+      </div>
+    </section>
+
+    {features.map((f, i) => (
+      <section class:list={["s", i % 2 ? "light" : "dark"]}>
+        <div class="wrap">
+          <p class="eb">{f.eyebrow}</p>
+          <h2>{f.pre}<em>{f.em}</em>{f.post}</h2>
+          <p class="sub">{f.sub}</p>
+          <ul class="pts">{f.points.map((p) => <li>{p}</li>)}</ul>
+          <div class="shot">
+            <img class="scr" src={u(f.img)} alt={f.alt} loading="lazy" width="2880" height="1800" />
+            <img class="peek" src={u(`brand/state-${f.state}.png`)} alt="" loading="lazy" />
+          </div>
+          <p class="links"><a href={u(`console/?step=${f.step}`)}>콘솔에서 직접 해 보기 →</a><a href={u(`features/#${f.g}`)}>기능 자세히 →</a></p>
+        </div>
+      </section>
+    ))}
+
+    <section class="s dark">
+      <div class="wrap">
+        <p class="eb">결과</p>
+        <h2>토큰은 <em>88%</em>, 조사 시간은 <em>72%</em> 줄었습니다</h2>
+        <p class="sub">같은 28건을 다중 에이전트 구성과 최종 구성(단일 + Skill + 맥락 관리)으로 조사해 비교했습니다.</p>
+        <dl class="tiles">{tiles.map(([v, l]) => <div><dd class="mono">{v}</dd><dt>{l}</dt></div>)}</dl>
+        <div class="bars">
+          {bars.map((b) => (
+            <div class="bar">
+              <b>{b.t}</b>
+              <div class="row"><span>다중 에이전트</span><i style="width:100%"></i><span class="mono">{b.from}{b.unit}</span></div>
+              <div class="row now"><span>최종 구성</span><i style={`width:${(b.to / b.from) * 100}%`}></i><span class="mono">{b.to}{b.unit}</span></div>
+              <span class="cut">{b.cut}</span>
+            </div>
+          ))}
+        </div>
+        <p class="links"><a href={u("docs/#r-t1")}>네 구성 전체 비교 · 실험 카드 →</a></p>
+      </div>
+    </section>
+
+    <section class="s light">
+      <div class="wrap">
+        <p class="eb">안전장치</p>
+        <h2>에이전트에게 <em>맡겨도</em> 되는 이유</h2>
+        <ul class="trust">{trust.map(([t, d]) => <li><b>{t}</b><p>{d}</p></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="s blue">
+      <div class="wrap cta">
+        <img src={u("brand/mascot-jump.png")} alt="" width="327" height="356" loading="lazy" />
+        <div>
+          <h2>실제 사건으로 직접 눌러 보세요</h2>
+          <p class="sub">녹화한 실제 응답으로 움직이는 체험판입니다.</p>
+          <div class="acts"><a class="b1" href={u("console/")}>콘솔 체험하기</a><a class="b2" href={u("blog/")}>만든 과정 읽기</a></div>
+        </div>
+      </div>
+    </section>
+  </div>
 </Base>
+
+<style>
+.v2{--cer:#287BA8;--cer-l:#8FD0F2;--dk:#0B1E42;--dk2:#10284F}
+.s{padding:128px 0}
+.dark{background:var(--dk);color:#E8EEF7}
+.dark + .dark{background:var(--dk2)}
+.light{background:#F7F9FC;color:var(--ink)}
+.blue{background:var(--cer);color:#fff}
+.narrow{max-width:960px}
+.eb{margin:0 0 14px;font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:var(--cer)}
+.dark .eb{color:var(--cer-l)}
+h1,h2{margin:0;font-weight:400;letter-spacing:-.02em;word-break:keep-all}
+h1{font-size:60px;line-height:1.15}
+h2{font-size:44px;line-height:1.2}
+h1 em,h2 em{font-style:normal;font-weight:900;color:var(--cer)}
+.dark h1 em,.dark h2 em{color:var(--cer-l)}
+.blue h2{font-weight:900}
+.sub{margin:16px 0 0;font-size:18px;line-height:1.7;color:var(--muted);max-width:720px;word-break:keep-all}
+.dark .sub,.dark .lead{color:#AFC0DA}
+.blue .sub{color:#E3F2FA}
+/* 히어로 */
+.hero{padding:80px 0 104px}
+.hero-in{display:flex;flex-direction:column;align-items:center;gap:56px}
+.hero-t{min-width:0;text-align:center}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 28px;font-weight:900;font-size:20px;letter-spacing:.04em}
+.brand .full{font-weight:400;font-size:14px;letter-spacing:0;color:#AFC0DA;border-left:1px solid #34507E;padding-left:10px}
+.lead{margin:24px auto 0;font-size:19px;line-height:1.7;max-width:640px;word-break:keep-all}
+.hero .wrap{width:100%}
+.hero .hero-t{max-width:860px}
+.hero h1{font-size:clamp(34px,3.6vw,52px)}
+/* 모니터: 장면 5개를 3.6초씩 번갈아(18초 반복) */
+.mon-w{position:relative;width:100%;max-width:1180px;--d:3s}
+.arch-box{border-radius:16px;background:#0A1A38;border:1px solid #20396A;padding:28px 28px 20px;overflow-x:auto}
+.arch-in{min-width:760px}
+.mon-st{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.mon-st li{font-size:13px;color:#6F86AB;animation:st calc(var(--d)*5) linear infinite both;animation-delay:calc(var(--i)*var(--d))}
+.mon-st b{display:block;height:3px;border-radius:2px;background:#24406B;margin-bottom:8px;overflow:hidden;position:relative}
+.mon-st b::after{content:"";position:absolute;inset:0;background:var(--cer-l);transform-origin:left;transform:scaleX(0);animation:fill calc(var(--d)*5) linear infinite both}
+.mon-st li b::after{animation-delay:calc(var(--i)*var(--d))}
+@keyframes st{0%{color:#6F86AB}.01%,20%{color:#fff}20.01%,100%{color:#6F86AB}}
+@keyframes fill{0%{transform:scaleX(0)}20%{transform:scaleX(1)}20.01%,100%{transform:scaleX(0)}}
+.mon-m{position:absolute;z-index:2;width:170px;height:auto;right:-78px;bottom:34px;transform:rotate(8deg);filter:drop-shadow(0 12px 24px rgba(0,0,0,.45))}
+@media (prefers-reduced-motion:reduce){
+  .mon-st li,.mon-st b::after{animation:none}
+}
+.acts{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:36px}
+.acts a{font-size:16px;font-weight:700;padding:14px 24px;border-radius:8px;text-decoration:none}
+.b1{background:var(--cer);color:#fff} .b1:hover{background:#1F6A93}
+.b2{border:1px solid currentColor;color:inherit}
+.blue .b1{background:#fff;color:var(--cer)}
+/* 문제 */
+.probs{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.probs li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px}
+.probs span{font-size:14px;color:var(--cer)}
+.probs p{margin:12px 0 0;font-size:18px;line-height:1.6;font-weight:500;word-break:keep-all}
+/* 작동 방식 */
+.steps{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.steps li{display:flex;flex-direction:column;gap:8px}
+.st-img{background:#F2F7FB;border-radius:16px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.st-img img{width:72%;height:auto}
+.steps span{font-size:13px;color:var(--cer-l)}
+.steps b{font-size:19px}
+.steps p{margin:0;font-size:15px;line-height:1.6;color:#AFC0DA;word-break:keep-all}
+/* 시연 */
+.vid{margin-top:40px}
+/* 기능 */
+.pts{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;max-width:760px}
+.pts li{position:relative;padding-left:26px;font-size:17px;line-height:1.6;word-break:keep-all}
+.pts li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--cer)}
+.dark .pts li::before{background:var(--cer-l)}
+.shot{position:relative;margin-top:48px}
+.scr{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 24px 60px rgba(4,15,36,.28);border:1px solid rgba(255,255,255,.08)}
+.light .scr{border-color:var(--line);box-shadow:0 24px 60px rgba(14,52,113,.14)}
+.peek{position:absolute;right:-28px;bottom:-36px;width:150px;height:auto;background:#F2F7FB;border-radius:20px;padding:14px;box-shadow:0 10px 30px rgba(4,15,36,.25)}
+.links{display:flex;gap:24px;flex-wrap:wrap;margin:56px 0 0;font-size:16px;font-weight:700}
+.links a{color:var(--cer);text-decoration:none} .links a:hover{text-decoration:underline}
+.dark .links a{color:var(--cer-l)}
+/* 결과 */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:48px 0 0}
+.tiles div{border:1px solid #2A4472;border-radius:14px;padding:24px}
+.tiles dd{margin:0;font-size:48px;font-weight:500;color:#fff}
+.tiles dt{margin-top:6px;font-size:15px;color:#AFC0DA}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:48px}
+.bar{display:flex;flex-direction:column;gap:10px}
+.bar b{font-size:16px}
+.row{display:grid;grid-template-columns:96px 1fr 64px;align-items:center;gap:12px;font-size:14px;color:#AFC0DA}
+.row i{display:block;height:14px;border-radius:4px;background:#3A5683}
+.row.now i{background:var(--cer-l)} .row.now{color:#fff;font-weight:700}
+.row .mono{text-align:right}
+.cut{font-size:14px;font-weight:700;color:var(--cer-l)}
+/* 안전장치 */
+.trust{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.trust li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px}
+.trust b{font-size:18px}
+.trust p{margin:8px 0 0;font-size:15px;line-height:1.6;color:var(--muted);word-break:keep-all}
+/* 마무리 */
+.cta{display:flex;align-items:center;gap:48px}
+.cta img{width:220px;height:auto;flex:none}
+@media (max-width:1000px){
+
+
+
+  .mon-m{width:120px;right:-14px;bottom:40px}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .probs,.trust{grid-template-columns:1fr 1fr}
+  .tiles{grid-template-columns:1fr 1fr}
+  .bars{grid-template-columns:1fr}
+  .peek{right:-8px;width:110px}
+}
+@media (max-width:720px){
+  .s{padding:72px 0}
+  .hero{min-height:auto;padding:56px 0 64px}
+  .hero-in{gap:44px}
+
+  .mon-m{width:76px;right:-8px;bottom:32px}
+  .mon-st{gap:4px}.mon-st li{font-size:11px}
+  .arch-box{padding:16px 12px 10px}
+  .mon-m{display:none}
+  h1{font-size:36px} h2{font-size:28px}
+  .sub,.lead{font-size:16px}
+  .brand{flex-wrap:wrap}.brand .full{flex-basis:100%;border-left:0;padding-left:0;font-size:13px}
+  .probs,.trust,.tiles{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .tiles dd{font-size:36px}
+  .peek{display:none}
+  .shot{margin-top:32px}
+  .cta{flex-direction:column;align-items:flex-start;gap:24px}
+  .cta img{width:140px}
+}
+</style>
