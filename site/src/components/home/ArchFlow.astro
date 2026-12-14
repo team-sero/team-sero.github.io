@@ -2,7 +2,7 @@
 // 메인 첫 화면용 움직이는 구조도. 구성은 블로그 그림 f1(전체 구조)과 같다.
 // 15초 반복: 알럿 수신 → 원인 조사(MCP 조회) → 승인 대기 → 실행·복구 → 회고·지식
 // 넓은 화면은 가로(H), 좁은 화면은 세로(V) 배치를 쓴다. 두 배치는 같은 시간표를 공유한다.
-// 아이콘: Grafana·Kubernetes·Loki 는 각 공식 저장소, Prometheus·Discord·Git 은 simple-icons(브랜드 색)
+// 아이콘: Grafana·Kubernetes·Loki 는 각 공식 저장소, Prometheus·Discord·Git·Claude·OpenAI 는 simple-icons(브랜드 색)
 import { u } from "../../lib/url";
 
 const T = 15;
@@ -10,9 +10,10 @@ const f = (s: number) => (s / T).toFixed(4);
 
 type N = { id: string; x: number; y: number; w: number; h: number; t: string; s?: string; icon?: string; v?: boolean; chip?: boolean };
 type Layout = { key: string; vb: string; nodes: N[]; paths: Record<string, string>; heads: [number, number, string][]; labs: [number, number, string][];
-  hub: { x: number; y: number; w: number; h: number }; brand: [number, number, number] };
+  hub: { x: number; y: number; w: number; h: number }; brand: [number, number, number]; models: { x: number; y: number; s: number; lab: boolean } };
 
 const ic = { grafana: "icons/grafana.svg", prom: "icons/prometheus.svg", loki: "icons/loki.png", k8s: "icons/kubernetes.svg", discord: "icons/discord.svg", git: "icons/git.svg" };
+const models: [string, string][] = [["Claude", "icons/claude.svg"], ["OpenAI", "icons/openai.svg"]];
 const chipText: [string, string, string][] = [
   ["agent", "에이전트 = 메인", "단일 / 다중 조사"],
   ["skill", "스킬 = 캐시", "비슷한 증상이면 빠르게"],
@@ -23,7 +24,7 @@ const chipText: [string, string, string][] = [
 
 const H: Layout = {
   key: "h", vb: "0 0 1200 600",
-  hub: { x: 420, y: 52, w: 360, h: 474 }, brand: [444, 70, 40],
+  hub: { x: 420, y: 52, w: 360, h: 474 }, brand: [444, 70, 40], models: { x: 688, y: 74, s: 32, lab: true },
   nodes: [
     { id: "alert", x: 20, y: 52, w: 250, h: 62, t: "Grafana 알럿", s: "CPU 높음 · Pod 재시작", icon: ic.grafana },
     { id: "prom", x: 20, y: 172, w: 250, h: 62, t: "Prometheus", s: "지표", icon: ic.prom },
@@ -50,7 +51,7 @@ const H: Layout = {
 
 const V: Layout = {
   key: "v", vb: "0 0 400 796",
-  hub: { x: 10, y: 140, w: 250, h: 430 }, brand: [24, 154, 34],
+  hub: { x: 10, y: 140, w: 250, h: 430 }, brand: [24, 154, 34], models: { x: 196, y: 159, s: 24, lab: false },
   nodes: [
     { id: "alert", x: 10, y: 36, w: 380, h: 62, t: "Grafana 알럿", s: "CPU 높음 · Pod 재시작", icon: ic.grafana },
     ...chipText.map(([id, t, s], i) => ({ id, x: 22, y: 214 + i * 66, w: 226, h: 58, t, s, chip: true })),
@@ -96,7 +97,7 @@ const op = (a: number, b: number) => ({ values: "0;0;1;1;0;0", keyTimes: `0;${f(
 const mv = (a: number, b: number, back: boolean) =>
   back ? { keyPoints: "0;0;1;0;0", keyTimes: `0;${f(a)};${f((a + b) / 2)};${f(b)};1` } : { keyPoints: "0;0;1;1", keyTimes: `0;${f(a)};${f(b)};1` };
 const at = (L: Layout, id: string) => L.nodes.find((n) => n.id === id)!;
-const label = "S.E.R.O 구조: 테스트베드의 Grafana 알럿이 웹훅으로 SERO 서버에 들어오고, 에이전트가 MCP로 Prometheus · Loki · Grafana를 조회해 원인을 찾습니다. 온콜 담당자가 승인한 조치만 실행기가 GitOps PR로 서비스에 적용하고, 끝난 사건은 지식 그래프와 스킬로 쌓입니다.";
+const label = "S.E.R.O 구조: 테스트베드의 Grafana 알럿이 웹훅으로 SERO 서버에 들어오고, 에이전트(모델은 Claude 또는 OpenAI 중 설정으로 선택)가 MCP로 Prometheus · Loki · Grafana를 조회해 원인을 찾습니다. 온콜 담당자가 승인한 조치만 실행기가 GitOps PR로 서비스에 적용하고, 끝난 사건은 지식 그래프와 스킬로 쌓입니다.";
 ---
 {[H, V].map((L) => (
   <svg class={`arch arch-${L.key}`} viewBox={L.vb} role="img" aria-label={label}>
@@ -110,6 +111,16 @@ const label = "S.E.R.O 구조: 테스트베드의 Grafana 알럿이 웹훅으로
     <image href={u("brand/logo-mark.png")} x={L.brand[0]} y={L.brand[1]} width={L.brand[2]} height={L.brand[2]} />
     <text class="af-hub-t" x={L.brand[0] + L.brand[2] + 10} y={L.brand[1] + L.brand[2] * 0.55}>S.E.R.O</text>
     <text class="af-hub-s" x={L.brand[0] + L.brand[2] + 10} y={L.brand[1] + L.brand[2] * 0.55 + 21}>LangGraph 워크플로</text>
+    <g class="af-models">
+      {L.models.lab && <text x={L.models.x - 10} y={L.models.y + L.models.s * 0.62}>모델</text>}
+      {models.map(([name, src], i) => (
+        <g>
+          <title>{name}</title>
+          <rect class="af-ic" x={L.models.x + i * (L.models.s + 4)} y={L.models.y} width={L.models.s} height={L.models.s} rx="7" />
+          <image href={u(src)} x={L.models.x + i * (L.models.s + 4) + L.models.s * 0.2} y={L.models.y + L.models.s * 0.2} width={L.models.s * 0.6} height={L.models.s * 0.6} />
+        </g>
+      ))}
+    </g>
     {L.nodes.map((n) => n.v ? (
       <g class="af-node">
         <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="10" />
@@ -162,7 +173,8 @@ const label = "S.E.R.O 구조: 테스트베드의 Grafana 알럿이 웹훅으로
 .af-hub-s{font-size:13px;fill:#AFC0DA}
 .af-node rect{fill:#10284F;stroke:#2A4470;stroke-width:1.5}
 .af-node.chip rect{fill:#132E5A}
-.af-node rect.af-ic{fill:#F4F8FC;stroke:none}
+.af-node rect.af-ic,.af-models .af-ic{fill:#F4F8FC;stroke:none}
+.af-models text{font-size:12.5px;fill:#8FA6C8;text-anchor:end}
 .af-node .t{font-size:16px;font-weight:700;fill:#fff}
 .af-node .s{font-size:12.5px;fill:#AFC0DA}
 .af-node .c{text-anchor:middle}
