@@ -2,23 +2,281 @@
   "_설명": "YouTube 영상 ID 를 youtube 칸에 넣으면 바로 연결된다(빈 값이면 포스터 + '영상 준비 중'). start 는 초. chapters 의 t 도 초.",
   "home-demo": {
     "title": "대표 시연 · 예시 사건 INC-20261213-001",
-    "youtube": "",
+    "youtube": "s6ppAHRN0Jw",
     "poster": "figures/video-poster.png",
     "chapters": [
-      {"t": 0,   "label": "알럿 수신",       "step": "A-1"},
-      {"t": 15,  "label": "에이전트 조사",   "step": "A-3"},
-      {"t": 45,  "label": "진단 · 근거",     "step": "A-4"},
-      {"t": 65,  "label": "사람 승인",       "step": "A-7"},
-      {"t": 85,  "label": "반영 · 복구 확인", "step": "A-8"},
-      {"t": 105, "label": "회고 · 지식",     "step": "A-10"}
+      {
+        "t": 3,
+        "label": "알럿 수신",
+        "step": "A-1"
+      },
+      {
+        "t": 8,
+        "label": "에이전트 조사",
+        "step": "A-3"
+      },
+      {
+        "t": 20,
+        "label": "진단 · 근거",
+        "step": "A-4"
+      },
+      {
+        "t": 37,
+        "label": "에이전트 대화",
+        "step": "A-5"
+      },
+      {
+        "t": 54,
+        "label": "수정 요청",
+        "step": "A-6"
+      },
+      {
+        "t": 66,
+        "label": "사람 승인",
+        "step": "A-7"
+      },
+      {
+        "t": 76,
+        "label": "반영 · 복구 확인",
+        "step": "A-8"
+      },
+      {
+        "t": 86,
+        "label": "회고 · 지식",
+        "step": "A-9"
+      }
     ]
   },
-  "cli-demo": { "title": "CLI 시연 (첫 실제 장애 E2E)", "youtube": "", "poster": "" },
-  "scenario-A": { "title": "시나리오 A · 장애 대응", "youtube": "", "poster": "" },
-  "scenario-B": { "title": "시나리오 B · 런북 → 스킬", "youtube": "", "poster": "" },
-  "scenario-C": { "title": "시나리오 C · 지식이 쌓이는 과정", "youtube": "", "poster": "" },
-  "scenario-D": { "title": "시나리오 D · 에이전트가 나아지는 과정", "youtube": "", "poster": "" },
+  "cli-demo": {
+    "title": "CLI 시연 (첫 실제 장애 E2E)",
+    "youtube": "",
+    "poster": ""
+  },
+  "scenario-A": {
+    "title": "시나리오 A · 장애 대응",
+    "youtube": "s6ppAHRN0Jw",
+    "poster": ""
+  },
+  "scenario-B": {
+    "title": "시나리오 B · 런북 → 스킬",
+    "youtube": "bW9pHbGrM8U",
+    "poster": ""
+  },
+  "scenario-C": {
+    "title": "시나리오 C · 지식이 쌓이는 과정",
+    "youtube": "11qnnin1-fA",
+    "poster": ""
+  },
+  "scenario-D": {
+    "title": "시나리오 D · 에이전트가 나아지는 과정",
+    "youtube": "yCVB-NQTXT8",
+    "poster": ""
+  },
   "steps": {
-    "_설명": "콘솔 단계별 짧은 영상(휴대폰 화면·기능 페이지 장면). 키는 단계 id(A-1 …). 값 = {youtube, start, end}. 비우면 해당 단계 캡처를 대신 보여 준다."
+    "_설명": "콘솔 단계별 짧은 영상(휴대폰 화면·기능 페이지 장면). 키는 단계 id(A-1 …). 값 = {youtube, start, end}. 비우면 해당 단계 캡처를 대신 보여 준다.",
+    "A-1": {
+      "youtube": "s6ppAHRN0Jw",
+      "start": 3,
+      "end": 6,
+      "title": "A-1 단계 영상"
+    },
+    "A-2": {
+      "youtube": "s6ppAHRN0Jw",
+      "start": 6,
+      "end": 8,
+      "title": "A-2 단계 영상"
+    },
+    "A-3": {
+      "youtube": "s6ppAHRN0Jw",
+      "start": 8,
+      "end": 20,
+      "title": "A-3 단계 영상"
+    },
+    "A-4": {
+      "youtube": "s6ppAHRN0Jw",
+      "start": 20,
+      "end": 37,
+      "title": "A-4 단계 영상"
+    },
+    "A-5": {
+      "youtube": "s6ppAHRN0Jw",
+      "start": 37,
+      "end": 54,
+      "title": "A-5 단계 영상"
+    },
+    "A-6": {
+      "youtube": "s6ppAHRN0Jw",
+      "start": 54,
+      "end": 66,
+      "title": "A-6 단계 영상"
+    },
+    "A-7": {
+      "youtube": "s6ppAHRN0Jw",
+      "start": 66,
+      "end": 76,
+      "title": "A-7 단계 영상"
+    },
+    "A-8": {
+      "youtube": "s6ppAHRN0Jw",
+      "start": 76,
+      "end": 86,
+      "title": "A-8 단계 영상"
+    },
+    "A-9": {
+      "youtube": "s6ppAHRN0Jw",
+      "start": 86,
+      "end": 102,
+      "title": "A-9 단계 영상"
+    },
+    "A-10": {
+      "youtube": "s6ppAHRN0Jw",
+      "start": 102,
+      "end": 104,
+      "title": "A-10 단계 영상"
+    },
+    "A-11": {
+      "youtube": "s6ppAHRN0Jw",
+      "start": 104,
+      "end": 109,
+      "title": "A-11 단계 영상"
+    },
+    "B-0": {
+      "youtube": "bW9pHbGrM8U",
+      "start": 1,
+      "end": 3,
+      "title": "B-0 단계 영상"
+    },
+    "B-1": {
+      "youtube": "bW9pHbGrM8U",
+      "start": 3,
+      "end": 10,
+      "title": "B-1 단계 영상"
+    },
+    "B-2": {
+      "youtube": "bW9pHbGrM8U",
+      "start": 10,
+      "end": 16,
+      "title": "B-2 단계 영상"
+    },
+    "B-3": {
+      "youtube": "bW9pHbGrM8U",
+      "start": 16,
+      "end": 22,
+      "title": "B-3 단계 영상"
+    },
+    "B-4": {
+      "youtube": "bW9pHbGrM8U",
+      "start": 22,
+      "end": 24,
+      "title": "B-4 단계 영상"
+    },
+    "B-5": {
+      "youtube": "bW9pHbGrM8U",
+      "start": 24,
+      "end": 30,
+      "title": "B-5 단계 영상"
+    },
+    "B-6": {
+      "youtube": "bW9pHbGrM8U",
+      "start": 30,
+      "end": 35,
+      "title": "B-6 단계 영상"
+    },
+    "B-7": {
+      "youtube": "bW9pHbGrM8U",
+      "start": 35,
+      "end": 41,
+      "title": "B-7 단계 영상"
+    },
+    "B-8": {
+      "youtube": "bW9pHbGrM8U",
+      "start": 41,
+      "end": 43,
+      "title": "B-8 단계 영상"
+    },
+    "B-9": {
+      "youtube": "bW9pHbGrM8U",
+      "start": 43,
+      "end": 56,
+      "title": "B-9 단계 영상"
+    },
+    "C-1": {
+      "youtube": "11qnnin1-fA",
+      "start": 2,
+      "end": 14,
+      "title": "C-1 단계 영상"
+    },
+    "C-2": {
+      "youtube": "11qnnin1-fA",
+      "start": 14,
+      "end": 20,
+      "title": "C-2 단계 영상"
+    },
+    "C-3": {
+      "youtube": "11qnnin1-fA",
+      "start": 20,
+      "end": 28,
+      "title": "C-3 단계 영상"
+    },
+    "C-4": {
+      "youtube": "11qnnin1-fA",
+      "start": 28,
+      "end": 30,
+      "title": "C-4 단계 영상"
+    },
+    "C-5": {
+      "youtube": "11qnnin1-fA",
+      "start": 30,
+      "end": 33,
+      "title": "C-5 단계 영상"
+    },
+    "C-6": {
+      "youtube": "11qnnin1-fA",
+      "start": 33,
+      "end": 46,
+      "title": "C-6 단계 영상"
+    },
+    "D-1": {
+      "youtube": "yCVB-NQTXT8",
+      "start": 1,
+      "end": 3,
+      "title": "D-1 단계 영상"
+    },
+    "D-2": {
+      "youtube": "yCVB-NQTXT8",
+      "start": 3,
+      "end": 9,
+      "title": "D-2 단계 영상"
+    },
+    "D-3": {
+      "youtube": "yCVB-NQTXT8",
+      "start": 9,
+      "end": 11,
+      "title": "D-3 단계 영상"
+    },
+    "D-4": {
+      "youtube": "yCVB-NQTXT8",
+      "start": 11,
+      "end": 19,
+      "title": "D-4 단계 영상"
+    },
+    "D-5": {
+      "youtube": "yCVB-NQTXT8",
+      "start": 19,
+      "end": 25,
+      "title": "D-5 단계 영상"
+    },
+    "D-6": {
+      "youtube": "yCVB-NQTXT8",
+      "start": 25,
+      "end": 36,
+      "title": "D-6 단계 영상"
+    },
+    "D-7": {
+      "youtube": "yCVB-NQTXT8",
+      "start": 36,
+      "end": 41,
+      "title": "D-7 단계 영상"
+    }
   }
 }
