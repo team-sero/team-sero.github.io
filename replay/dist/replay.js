@@ -18,7 +18,13 @@
 
   const qs = new URLSearchParams(location.search);
   const AUTO = qs.get("auto") === "1";             // 자동 진행: 시나리오를 고르면 화면 이동·누르기를 스스로 한다(촬영 모드 포함)
-  const REC = qs.get("rec") === "1" || AUTO;
+  // 디스코드 온콜(로컬 중계 tools/oncall_relay.py 로 열었을 때): 컴퓨터(?oncall=1)는 승인 단계에서 휴대폰을 기다리고,
+  // 휴대폰은 디스코드 알림의 링크(?answer=<id>)로 같은 콘솔의 승인 화면을 열어 승인한다
+  const ONCALL = qs.get("oncall") === "1";
+  const PHONE = (/^[a-z0-9]{6,16}$/.exec(qs.get("answer") || "") || [null])[0];
+  const EMBED = !!PHONE && qs.get("embed") === "1" && window.parent !== window;     // 가상 휴대폰(부모 콘솔) 안에 열린 승인 화면 — 중계 대신 부모에게 알린다
+  const RELAY = `${location.origin}/__oncall`;
+  const REC = qs.get("rec") === "1" || AUTO || !!PHONE;
   const realST = window.setTimeout.bind(window);
   if (AUTO) window.setTimeout = (fn, d, ...a) => realST(fn, typeof d === "number" && d >= 2000 ? d / 4 : d, ...a);      // 자동 진행: 콘솔 폴링(2·3·5초)을 4배 빠르게 — 녹화 응답이 차례로 채워지는 시간을 줄인다
   const MOBILE = "../console-m/";
@@ -113,6 +119,7 @@
   function mountUI() {
     document.documentElement.classList.add("rp");
     if (REC && !AUTO) document.documentElement.classList.add("rp-rec");
+    if (PHONE) document.documentElement.classList.add("rp-phone");
     UI.ring = el("div", { id: "rp-ring", "aria-hidden": "true" });
     UI.veil = el("div", { id: "rp-veil", "aria-hidden": "true" });
     UI.bubble = el("div", { id: "rp-bubble", role: "status" });
@@ -130,7 +137,10 @@
       el("div", { class: "rp-row" },
         el("a", { class: "primary", href: MOBILE, onclick: (e) => { e.currentTarget.href = MOBILE + (S.sc && S.mode === "guide" ? `?step=${step().id}` : ""); }, text: "단계 영상으로 보기" }),
         el("button", { type: "button", text: "링크 복사", onclick: copyLink }))));
-    document.body.append(UI.veil, UI.ring, UI.band, UI.bubble, UI.bar, UI.panel, UI.video, UI.toast, UI.modal, UI.narrow, UI.cap, UI.cursor);
+    UI.vp = el("div", { id: "rp-vp", hidden: true, "aria-label": "온콜 담당자의 휴대폰" });
+    UI.phone = el("div", { id: "rp-phone", hidden: true, role: "dialog", "aria-modal": "true", "aria-live": "polite" });
+    UI.phoneBar = el("div", { id: "rp-phonebar", hidden: !PHONE || EMBED, role: "status", text: "SERO 온콜 승인 · '승인하고 실행'을 누르면 컴퓨터 화면이 다음 단계로 넘어갑니다." });
+    document.body.append(UI.veil, UI.ring, UI.band, UI.bubble, UI.bar, UI.panel, UI.video, UI.toast, UI.modal, UI.narrow, UI.cap, UI.cursor, UI.phone, UI.phoneBar, UI.vp);
     document.addEventListener("click", guard, true);
     document.addEventListener("keydown", (e) => {
       if (e.target.closest && e.target.closest("input,textarea,select")) return;
@@ -211,11 +221,12 @@
   function guard(e) {
     if (!S.sc || S.mode !== "guide") return;
     const n = e.target;
-    if (n.closest && n.closest("#rp-bar,#rp-panel,#rp-bubble,#rp-modal,#rp-toast,#rp-narrow")) return;
+    if (n.closest && n.closest("#rp-bar,#rp-panel,#rp-bubble,#rp-modal,#rp-toast,#rp-narrow,#rp-phone,#rp-phonebar,#rp-vp")) return;
     const t = curTarget(), tn = t && findTarget(t);
     if (tn && (tn === n || tn.contains(n))) {
       if (t.hook === "injectRunbook") { e.preventDefault(); e.stopPropagation(); injectRunbook(); }
       S.tgt += 1;
+      if (PHONE && t.oncall) phoneDecide();
       if (!REC) { S.res = { t, scrolled: false }; }      // 누른 뒤 바뀐 화면을 먼저 보여 주고 '계속'으로 넘어간다
       setTimeout(paintAll, 30);
       return;
@@ -241,6 +252,8 @@
       }
     }
     if (t && t.hook === "injectRunbook") mountPicker();
+    if (!ONCALL && !PHONE && t && t.oncall) { vphone(t); UI.ring.className = ""; UI.veil.className = ""; placeBubble(null, false); return; }
+    if (ONCALL && t && t.oncall && !(oc && oc.manual)) { phoneWait(t); UI.ring.className = ""; UI.veil.className = ""; placeBubble(null, false); return; }
     if (free || REC) { UI.ring.className = ""; UI.veil.className = ""; placeBubble(null, false); return; }
     if (S.res) {
       const m = resolveShow(S.res.t.show);
@@ -291,6 +304,8 @@
   async function enter(i, how) {                    // how: "next"(이어서) · "jump"(고르거나 이전·주소)
     S.i = Math.max(0, Math.min(i, S.sc.steps.length - 1));
     S.ph = 0; S.tgt = 0; S.res = null; S.cur.clear(); S.activated = -1; S.scrolled = -1;
+    if (oc) { oc = null; showPhone(null); }
+    if (vp) { vp = null; vpHide(); }
     setClock(); setWho(DEFAULT_WHO);
     const st = step();
     S.panel = !!st.panel || S.panelUser || (!!st.guide && !REC && S.panelUser !== false);      // 결정 단계는 안내를 먼저 펼친다(사용자가 접었으면 그대로)
@@ -520,6 +535,27 @@
         const found = await until(() => !live(i) || S.tgt !== k || !!findTarget(t), 15000);
         if (!live(i) || S.tgt !== k) continue;
         if (!found) { S.tgt += 1; continue; }        // 못 찾으면 건너뛴다(점검 도구 walk.py 와 같은 규칙)
+        if (!ONCALL && !PHONE && t.oncall) {         // 가상 휴대폰: 알림 → 디스코드 채널 → 링크 → 휴대폰 승인 화면을 커서로 차례로 누른다
+          await vphoneAuto(t, i, k);
+          if (!live(i)) continue;
+          if (S.tgt === k) S.tgt += 1;
+          const res = t.capRes || t.then;
+          if (res) setCap(res);
+          await sleep(ms(res ? 1500 : 1000));
+          if (W) await until(() => !live(i) || !settling(), 40000);
+          continue;
+        }
+        if (ONCALL && t.oncall) {                    // 디스코드 온콜: 커서 대신 휴대폰 승인을 기다린다
+          setCap("온콜 담당자의 휴대폰으로 디스코드 알림을 보냈습니다. 휴대폰에서 승인하면 다음 단계로 넘어갑니다.");
+          await phoneWait(t);
+          if (!live(i)) continue;
+          if (S.tgt === k) S.tgt += 1;
+          const res = t.capRes || t.then;
+          if (res) setCap(res);
+          await sleep(ms(res ? 1500 : 1000));
+          if (W) await until(() => !live(i) || !settling(), 40000);
+          continue;
+        }
         setCap(t.cap || t.say);
         const t0 = RealDate.now();
         let n = findTarget(t);
@@ -553,7 +589,7 @@
     }
   }
   function autoReset() {                             // 멈추고 시작 창으로 — 주소의 단계도 지워 새로고침해도 처음부터
-    autoTok++; setCap(null);
+    autoTok++; setCap(null); oc = null; showPhone(null); vp = null; vpHide();
     document.documentElement.classList.remove("rp-rec", "rp-auto");
     const q = new URLSearchParams(location.search); q.delete("step"); q.delete("play");
     history.replaceState(null, "", `${location.pathname}?${q}`);
@@ -565,6 +601,193 @@
     if (tok !== autoTok) return;
     autoReset();
   }
+  /* ---------- 디스코드 온콜(?oncall=1 컴퓨터 · ?answer=<id> 휴대폰) ---------- */
+  let oc = null;                                      // 지금 기다리는 승인 {i, k, sid, p, manual}
+  const asJson = (x) => { if (typeof x !== "string") return x; try { return JSON.parse(x); } catch { return null; } };
+  function recorded(re) {                             // 지금 단계·단계 안 위치까지 녹화된 응답 중 마지막(승인 뒤 응답은 빼고)
+    for (let j = S.i; j >= 0; j--) for (const [k, v] of Object.entries(S.sc.steps[j].ex)) {
+      if (!re.test(k)) continue;
+      const ok = j === S.i ? v.filter((e) => e[2] <= S.ph) : v;
+      if (ok.length) return asJson(S.sc.R[ok[ok.length - 1][1]]);
+    }
+    return null;
+  }
+  function proposalInfo() {
+    const inc = recorded(/^GET \/incidents\/[^/?]+$/) || {}, card = recorded(/^GET \/incidents\/[^/?]+\/card$/) || {}, p = card.proposal || {};
+    return { iid: inc.id || card.incident_id, service: inc.service, namespace: inc.namespace, cause: p.cause, version: p.version, action: p.action,
+             args: p.args || {}, approval_hash: p.approval_hash, requires_human: !!p.requires_human, reason_code: p.reason_code, basis: p.basis || {} };
+  }
+  const relay = (path, body) => realFetch(`${RELAY}${path}`, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  function showPhone(kind, extra = {}) {
+    if (!kind) { UI.phone.hidden = true; return; }
+    const phoneSvg = '<svg viewBox="0 0 48 72" width="44" height="66" aria-hidden="true"><rect x="3" y="3" width="42" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="3"/><rect x="17" y="9" width="14" height="3" rx="1.5" fill="currentColor"/><circle cx="24" cy="60" r="3" fill="currentColor"/></svg>';
+    const T = {
+      send: ["휴대폰을 확인해 주세요", "온콜 담당자에게 디스코드 알림을 보내는 중입니다.", "보내는 중"],
+      wait: ["휴대폰을 확인해 주세요", "온콜 담당자에게 디스코드 알림을 보냈습니다. 알림의 링크를 열어 '승인하고 실행'을 누르면 이 화면이 다음 단계로 넘어갑니다.", "휴대폰 응답을 기다리는 중"],
+      opened: ["휴대폰을 확인해 주세요", "휴대폰에서 승인 화면을 열었습니다. '승인하고 실행'을 누르면 이 화면이 다음 단계로 넘어갑니다.", "휴대폰에서 보는 중"],
+      ok: ["휴대폰에서 승인했습니다", `${extra.approver || "온콜 담당자"} 님이 휴대폰에서 승인했습니다. 실행 단계로 넘어갑니다.`, "승인됨"],
+      err: ["디스코드 알림을 보내지 못했습니다", extra.error || "중계 프로그램에 연결하지 못했습니다.", "휴대폰 응답을 기다리는 중"],
+    }[kind];
+    const card = el("div", { class: `rp-ph-card rp-ph-${kind}` });
+    card.insertAdjacentHTML("beforeend", `<div class="rp-ph-ic">${phoneSvg}</div>`);
+    card.append(...[el("b", { class: "rp-ph-t", text: T[0] }), el("p", { text: T[1] }), kind === "err" && !extra.link ? null : el("span", { class: "rp-ph-st", text: T[2] })].filter(Boolean));
+    if (kind === "err" && extra.link) card.append(el("p", { class: "rp-ph-link" }, "휴대폰에서 이 주소를 열어도 됩니다: ", el("code", { text: extra.link })));
+    if (kind === "err") card.append(el("button", { type: "button", text: "컴퓨터에서 승인하기", onclick: () => { if (oc) { oc.manual = true; oc.done && oc.done("manual"); } } }));
+    UI.phone.replaceChildren(card); UI.phone.hidden = false;
+  }
+  function phoneWait(t) {                             // 승인 하나에 한 번만 알림을 보낸다 — 휴대폰이 승인하면(또는 '컴퓨터에서 승인하기') 그 단추를 대신 누른다
+    const i = S.i, k = S.tgt;
+    if (oc && oc.i === i && oc.k === k) return oc.p;
+    const sid = Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+    const me = oc = { i, k, sid };
+    const alive = () => oc === me;
+    me.p = new Promise((resolve) => {
+      me.done = (how) => { if (me.fin) return; me.fin = true; resolve(how); };
+      (async () => {
+        showPhone("send");
+        let r = null, body = {};
+        try { r = await relay("/notify", { sid, step: step().id, ...proposalInfo() }); body = await r.json().catch(() => ({})); } catch { r = null; }
+        if (!alive()) return;
+        if (r && r.ok) showPhone("wait"); else showPhone("err", { error: body.error, link: body.link });
+        let seen = false;
+        while (alive() && !me.fin) {
+          await sleep(1000);
+          let s = null;
+          try { s = await (await relay(`/${sid}`)).json(); } catch { /* 중계가 잠시 끊겨도 계속 기다린다 */ }
+          if (!alive() || me.fin) return;
+          if (s && s.state === "opened" && !seen) { seen = true; if (r && r.ok) showPhone("opened"); }
+          if (s && s.state === "approved") { showPhone("ok", { approver: s.approver }); await sleep(ms(1800)); me.done("phone"); }
+        }
+      })();
+    }).then((how) => {
+      if (!alive()) return how;
+      showPhone(null);
+      const n = findTarget(t);
+      if (n && S.i === i && S.tgt === k) n.click();   // 녹화된 승인 요청을 재생 — 콘솔이 승인 뒤 화면으로 바뀐다
+      return how;
+    });
+    return me.p;
+  }
+  function phoneBar(text) { UI.phoneBar.textContent = text; }
+  async function phoneDecide() {
+    if (EMBED) { UI.phoneBar.hidden = false; phoneBar("승인했습니다. 실행 단계로 넘어갑니다."); window.parent.postMessage({ sero: "vphone-approve", sid: PHONE }, location.origin); return; }
+    phoneBar("승인했습니다. 컴퓨터 화면에서 다음 단계가 이어집니다.");
+    try { await relay(`/${PHONE}/approve`, { approver: lsGet(APPROVER_KEY) || DEFAULT_WHO }); } catch { phoneBar("승인은 됐지만 컴퓨터에 알리지 못했습니다. 같은 와이파이인지 확인해 주세요."); }
+  }
+  if (PHONE && !EMBED) relay(`/${PHONE}/open`, {}).catch(() => {});
+
+  /* ---------- 가상 휴대폰(기본) — 서버 없이 화면 안에서 디스코드 온콜 알림 → 휴대폰 승인 ---------- */
+  let vp = null;                                      // {i, k, sid, p, done, stage}
+  const pyJson = (o) => "{" + Object.keys(o).sort().map((k) => `${JSON.stringify(k)}: ${JSON.stringify(o[k])}`).join(", ") + "}";
+  function oncallLines(d, link) {                     // 실제 SERO 알림(ApprovalNotifier.message)과 같은 줄 — 웹 링크만 체험 콘솔
+    const short = String(d.approval_hash || "").replace(/^sha256:/, "").slice(0, 12);
+    const L = [`[S.E.R.O] 승인 대기 — 사건 ${d.iid} (${d.service}/${d.namespace})`, `원인: ${d.cause || "미확정"}`, `제안(v${d.version || 1}): ${d.action} ${pyJson(d.args || {})}`];
+    if (d.requires_human) L.push(`사람 판단 필요(${d.reason_code}): ` + Object.keys(d.basis || {}).sort().map((k) => `${k}=${d.basis[k]}`).join(", "));
+    L.push(`승인 해시: ${short}…`);
+    return { L, link };
+  }
+  const hhmm = () => new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
+  function vpHide() { UI.vp.hidden = true; UI.vp.replaceChildren(); document.documentElement.classList.remove("rp-vp-on"); }
+  function vpSay(text) { const n = UI.vp.querySelector(".rp-vp-say"); if (n) n.textContent = text; }
+  function vpHint(n) { UI.vp.querySelectorAll(".rp-vp-hint").forEach((x) => x.classList.remove("rp-vp-hint")); if (n && !AUTO) n.classList.add("rp-vp-hint"); }
+  function vpStage(name) {
+    if (!vp) return;
+    vp.stage = name;
+    const dev = UI.vp.querySelector(".rp-vp-dev"); dev.dataset.s = name;
+    if (name === "lock") { vpSay("온콜 담당자에게 디스코드 알림이 왔습니다. 알림을 눌러 보세요."); vpHint(UI.vp.querySelector(".rp-vp-noti")); }
+    if (name === "chat") { vpSay("디스코드 채널에 승인 대기 알림이 올라왔습니다. 콘솔 링크를 눌러 보세요."); vpHint(UI.vp.querySelector(".rp-vp-link")); }
+    if (name === "web") { vpSay("휴대폰에서 같은 승인 화면이 열렸습니다. '승인하고 실행'을 누르세요."); vpHint(null); vpOpenWeb(); }
+    if (name === "ok") { vpSay("휴대폰에서 승인했습니다. 콘솔이 실행 단계로 넘어갑니다."); vpHint(null); }
+  }
+  function vpOpenWeb() {
+    const box = UI.vp.querySelector(".rp-vp-web .rp-vp-fr");
+    if (box.firstChild) return;
+    const d = vp.info, q = new URLSearchParams({ answer: vp.sid, embed: "1", step: step().id });
+    box.style.setProperty("--sc", String((box.clientWidth || 300) / 375));      // 휴대폰 폭(375px) 화면을 기기 크기에 맞춰 줄인다
+    box.append(el("iframe", { src: `${location.pathname}?${q}#/incidents/${encodeURIComponent(d.iid || "")}`, title: "휴대폰 승인 화면" }));
+  }
+  function vpFrameBtn() {                             // 휴대폰 안 콘솔의 승인 단추(같은 출처라 바로 찾는다)
+    const f = UI.vp.querySelector(".rp-vp-fr iframe");
+    try { return f && f.contentDocument && f.contentDocument.querySelector("#btn-approve"); } catch { return null; }
+  }
+  function vphone(t) {
+    const i = S.i, k = S.tgt;
+    if (vp && vp.i === i && vp.k === k) return vp.p;
+    const sid = Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+    const me = vp = { i, k, sid, info: proposalInfo() };
+    const alive = () => vp === me;
+    const base = location.pathname.replace(/\/(index\.html)?$/, "");
+    const { L } = oncallLines(me.info);
+    const linkText = `${location.origin}${base}/incidents/${me.info.iid}`;
+    const svgBat = '<svg width="22" height="11" viewBox="0 0 22 11" aria-hidden="true"><rect x=".5" y=".5" width="18" height="10" rx="2.5" fill="none" stroke="currentColor"/><rect x="2" y="2" width="13" height="7" rx="1.2" fill="currentColor"/><rect x="19.5" y="3.5" width="1.8" height="4" rx=".8" fill="currentColor"/></svg>';
+    const status = () => { const n = el("div", { class: "rp-vp-sb" }, el("b", { text: hhmm() }), el("span", {})); n.lastChild.innerHTML = svgBat; return n; };
+    const noti = el("button", { type: "button", class: "rp-vp-noti", onclick: () => alive() && vp.stage === "lock" && vpStage("chat") },
+      el("span", { class: "rp-vp-app", text: "디스코드 · #sero-oncall" }), el("span", { class: "rp-vp-when", text: "지금" }),
+      el("b", { text: "SERO" }), el("span", { class: "rp-vp-nt", text: L[0] }));
+    const link = el("a", { class: "rp-vp-link", href: "#", onclick: (e) => { e.preventDefault(); if (alive() && vp.stage === "chat") vpStage("web"); }, text: linkText });
+    const msg = el("div", { class: "rp-vp-msg" },
+      el("div", { class: "rp-vp-av", text: "S" }),
+      el("div", {}, el("div", { class: "rp-vp-mh" }, el("b", { text: "SERO" }), el("span", { class: "rp-vp-tag", text: "앱" }), el("span", { class: "rp-vp-when", text: `오늘 ${hhmm()}` })),
+        el("div", { class: "rp-vp-body" }, L.join("\n") + "\n승인 방법 — 웹: ", link)));
+    const dev = el("div", { class: "rp-vp-dev", "data-s": "off" },
+      el("div", { class: "rp-vp-scr" },
+        el("div", { class: "rp-vp-lock" }, status(), el("div", { class: "rp-vp-clock", text: hhmm() }), el("div", { class: "rp-vp-date", text: new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long", timeZone: "Asia/Seoul" }) }), noti),
+        el("div", { class: "rp-vp-chat" }, status(), el("div", { class: "rp-vp-ch" }, el("span", { text: "‹" }), el("b", { text: "# sero-oncall" })), el("div", { class: "rp-vp-log" }, msg)),
+        el("div", { class: "rp-vp-web" }, status(), el("div", { class: "rp-vp-url", text: linkText.replace(/^https?:\/\//, "") }), el("div", { class: "rp-vp-fr" }))),
+      el("div", { class: "rp-vp-island" }));
+    UI.vp.replaceChildren(el("div", { class: "rp-vp-side" }, el("span", { class: "rp-vp-who", text: "온콜 담당자의 휴대폰" }), dev, el("p", { class: "rp-vp-say", role: "status" })));
+    UI.vp.hidden = false; document.documentElement.classList.add("rp-vp-on");
+    vpSay("에이전트가 조치안을 만들면 온콜 담당자에게 디스코드 알림을 보냅니다.");
+    me.p = new Promise((resolve) => {
+      me.done = resolve;
+      const onMsg = (e) => {
+        if (e.origin !== location.origin || !e.data || e.data.sero !== "vphone-approve" || e.data.sid !== me.sid) return;
+        window.removeEventListener("message", onMsg);
+        if (!alive()) return;
+        vpStage("ok");
+        realST(() => resolve("phone"), ms(1800));
+      };
+      window.addEventListener("message", onMsg);
+    }).then((how) => {
+      if (!alive()) return how;
+      vpHide();
+      const n = findTarget(t);
+      if (n && S.i === i && S.tgt === k) n.click();   // 녹화된 승인 요청을 재생 — 콘솔이 승인 뒤 화면으로 바뀐다
+      vp = Object.assign(me, { fin: true });
+      return how;
+    });
+    realST(() => { if (alive()) { dev.classList.add("buzz"); vpStage("lock"); } }, ms(900));
+    return me.p;
+  }
+  async function vpTap(n, frame) {                    // 자동 진행: 커서를 휴대폰 안 요소로 옮겨 누른다(휴대폰 안 콘솔은 축소 비율을 더한다)
+    if (!n) return false;
+    let r = n.getBoundingClientRect(), x = r.left + Math.min(r.width / 2, 120), y = r.top + r.height / 2;
+    if (frame) { const fr = frame.getBoundingClientRect(), sc = fr.width / frame.offsetWidth; x = fr.left + x * sc; y = fr.top + y * sc; }
+    await moveCursor(x, y); await sleep(ms(300)); clickFx(); n.click(); return true;
+  }
+  async function vphoneAuto(t, i, k) {
+    const live = () => S.i === i && S.mode === "guide" && vp && vp.i === i && vp.k === k;
+    const p = vphone(t);
+    setCap("에이전트가 조치안을 만들면 온콜 담당자의 휴대폰으로 디스코드 알림을 보냅니다.");
+    await until(() => !live() || vp.stage === "lock", 5000);
+    await sleep(ms(1600)); if (!live()) return;
+    setCap("잠금 화면의 디스코드 알림을 눌러 엽니다.");
+    await sleep(ms(600)); await vpTap(UI.vp.querySelector(".rp-vp-noti")); if (!live()) return;
+    setCap("디스코드 채널에 사건 · 원인 · 제안 · 승인 해시와 콘솔 링크가 실제 SERO 알림 형식으로 올라옵니다.");
+    await sleep(ms(3200)); if (!live()) return;
+    await vpTap(UI.vp.querySelector(".rp-vp-link")); if (!live()) return;
+    setCap("링크를 열면 휴대폰에서 같은 승인 화면이 열립니다.");
+    await until(() => !live() || !!vpFrameBtn(), 20000); if (!live()) return;
+    await sleep(ms(1800)); if (!live()) return;
+    const btn = vpFrameBtn(); if (btn) btn.scrollIntoView({ block: "center" });
+    await sleep(ms(500));
+    setCap("휴대폰에서 '승인하고 실행'을 누릅니다.");
+    await sleep(ms(1000)); if (!live()) return;
+    await vpTap(vpFrameBtn(), UI.vp.querySelector(".rp-vp-fr iframe"));
+    setCap("휴대폰에서 승인하면 콘솔도 바로 실행 단계로 넘어갑니다.");
+    await p;
+  }
+
   const cache = {};
   async function load(key) {
     if (!cache[key]) cache[key] = realFetch(`data/${key}.json`).then((r) => r.json());
