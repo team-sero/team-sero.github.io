@@ -1,6 +1,7 @@
 /* S.E.R.O 콘솔 체험 — 재생 레이어.
    콘솔 코드는 그대로 두고 API 호출(fetch)만 녹화 응답으로 돌려준다. 서버·클러스터·LLM 비용이 들지 않는다.
    주소: ?step=A-3 또는 ?play=A-3 (시작 창을 건너뛰고 안내 모드로 그 단계) · ?free=A (자유 둘러보기) · &rec=1 (촬영 모드: 덮개·안내 막대·패널 숨김, ] [ 로 단계 이동)
+   Esc: 안내 · 자동 진행 중 시나리오 선택으로 돌아간다(열린 대화상자 · 서랍이 있으면 그것부터 닫는다).
    사이트 안 상대 경로만 쓴다(../videos.json · ../captures/ · ../console-m/ · ../blog/<slug>/) — base 경로(/sero-archive/console/)에서도 그대로 동작.
    폭 900px 미만이면 휴대폰 화면(../console-m/)으로 옮긴다.
    단계 안의 응답은 '쓰기 요청을 몇 번 재생했는지(phase)'로 고른다 — 승인 전 화면에 승인 뒤 응답이 나오지 않게. */
@@ -146,7 +147,11 @@
       if (e.target.closest && e.target.closest("input,textarea,select")) return;
       if (e.key === "]") { e.preventDefault(); next(); }
       if (e.key === "[") { e.preventDefault(); prev(); }
-      if (AUTO && e.key === "Escape") autoReset();     // 자동 진행 중 처음(시나리오 선택)으로
+      if (e.key === "Escape" && S.mode === "guide" && UI.modal.hidden && !document.querySelector("dialog[open]")) {      // 처음(시나리오 선택)으로 — 콘솔 대화상자가 열려 있으면 그 창이 먼저 닫힌다
+        e.preventDefault();
+        const dc = document.getElementById("drawer-close");
+        if (dc) dc.click(); else autoReset();             // 실행 상세 서랍이 열려 있으면 서랍부터 닫는다
+      }
     });
     setInterval(tick, 120);
   }
@@ -588,9 +593,10 @@
       await sleep(300);
     }
   }
-  function autoReset() {                             // 멈추고 시작 창으로 — 주소의 단계도 지워 새로고침해도 처음부터
+  function autoReset() {                             // 멈추고 시작 창으로 — 주소의 단계도 지워 새로고침해도 처음부터(자동 진행·안내 모드 공통)
     autoTok++; setCap(null); oc = null; showPhone(null); vp = null; vpHide();
-    document.documentElement.classList.remove("rp-rec", "rp-auto");
+    S.res = null; UI.ring.className = ""; UI.veil.className = ""; placeBubble(null, false);
+    if (AUTO) document.documentElement.classList.remove("rp-rec", "rp-auto");
     const q = new URLSearchParams(location.search); q.delete("step"); q.delete("play");
     history.replaceState(null, "", `${location.pathname}?${q}`);
     startModal();
