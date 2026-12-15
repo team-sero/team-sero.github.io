@@ -7,16 +7,16 @@ import { u } from "../lib/url";
 
 const loop = ["알럿 수신", "원인 조사", "승인 대기", "실행 · 복구", "회고 · 지식"];
 const problems = [
-  ["01", "알럿이 오면 온콜 엔지니어가 런북을 찾아 손으로 대응합니다."],
-  ["02", "지표 · 로그 · 트레이스가 여러 도구에 흩어져 있습니다."],
-  ["03", "운영 경험과 조치 결과가 다시 쓸 수 있는 형태로 쌓이지 않습니다."],
+  ["01", "알럿이 오면 온콜 엔지니어가 런북을 찾아 매번 처음부터 손으로 대응합니다."],
+  ["02", "지표 · 로그 · 트레이스가 여러 도구에 흩어져, 무엇을 보고 판단했는지 남지 않습니다."],
+  ["03", "조치 결과와 회고가 다시 쓸 수 있는 형태로 쌓이지 않아, 다음 사건에 쓰이지 않습니다."],
 ];
 const steps = [
   ["listening", "알럿 수신", "같은 장애는 사건 하나로 묶습니다."],
-  ["thinking", "조사 · 진단", "지표 · 로그 · 이벤트를 보고, 단계마다 근거를 남깁니다."],
+  ["thinking", "조사 · 진단", "쌓인 스킬로 빠른 경로를 고르고, 지표 · 로그 · 이벤트로 확인하며 근거를 남깁니다."],
   ["executing", "승인 후 실행", "사람이 승인한 조치만 GitOps PR 로 반영합니다."],
   ["recovered", "복구 확인", "실행 뒤 복구됐는지까지 확인합니다."],
-  ["learning", "회고 · 지식", "끝난 사건은 다음 사건의 빠른 경로가 됩니다."],
+  ["learning", "회고 · 지식", "회고와 조치 결과를 지식 그래프와 스킬로 남겨 다음 조사의 출발점으로 씁니다."],
 ];
 const features = [
   {
@@ -85,8 +85,8 @@ const trust = [
     <section class="s light">
       <div class="wrap">
         <p class="eb">문제</p>
-        <h2>런북이 있어도 대응은 <em>사람 손</em>으로</h2>
-        <p class="sub">장애 대응을 자동화하기 어려운 세 가지 이유에서 시작했습니다.</p>
+        <h2>장애는 반복되는데 <em>경험</em>은 남지 않습니다</h2>
+        <p class="sub">같은 장애가 와도 매번 처음부터 다시 조사하게 되는 세 가지 이유에서 시작했습니다.</p>
         <ol class="probs">{problems.map(([n, t]) => <li><span class="mono">{n}</span><p>{t}</p></li>)}</ol>
       </div>
     </section>
@@ -94,8 +94,8 @@ const trust = [
     <section class="s dark">
       <div class="wrap">
         <p class="eb">작동 방식</p>
-        <h2>사건 하나가 <em>끝까지</em> 가는 길</h2>
-        <p class="sub">알럿 접수부터 지식 축적까지, 사람은 판단과 승인만 합니다.</p>
+        <h2>사건이 끝나면 <em>다음 사건</em>이 빨라집니다</h2>
+        <p class="sub">한 사건에서 남긴 지식이 다음 조사의 출발점이 됩니다. 사람은 판단과 승인만 합니다.</p>
         <ol class="steps">
           {steps.map(([k, t, d], i) => (
             <li>
@@ -226,6 +226,7 @@ h1 em,h2 em{font-style:normal;font-weight:900;color:var(--cer)}
 .b2{border:1px solid currentColor;color:inherit}
 .blue .b1{background:#fff;color:var(--cer)}
 /* 문제 */
+.probs p, .steps p{text-wrap:pretty}
 .probs{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .probs li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px}
 .probs span{font-size:14px;color:var(--cer)}
